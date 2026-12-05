@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hasap</title>
+<style>
+:root{
+  --bg:#F5F6F3; --surface:#FFFFFF; --ink:#151A1B; --muted:#6C7477; --line:#E2E5E0;
+  --accent:#1F5C55; --on-accent:#FFFFFF; --soft:#D8ECE7; --on-soft:#0C2B27;
+  --in:#0E6B55; --in-soft:#DCEFE8; --out:#B8452C; --out-soft:#F6E2DC;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0F1213; --surface:#181C1E; --ink:#ECEFED; --muted:#8C9598; --line:#2A3032;
+    --accent:#8AD6C8; --on-accent:#06302B; --soft:#1D4640; --on-soft:#CDEFE8;
+    --in:#56C7A6; --in-soft:#15332B; --out:#F08D73; --out-soft:#3A201A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.in{color:var(--in)} .out{color:var(--out)} .zero{color:var(--muted)}
+.view{max-width:520px;margin:0 auto;padding:16px 20px 48px}
+.brand{font-weight:700;display:flex;align-items:center;gap:8px;height:40px}
+.brand::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.hero{position:relative;overflow:hidden;background:var(--soft);color:var(--on-soft);border-radius:28px;padding:22px;margin:10px 0 24px}
+.hero::before{content:"";position:absolute;width:190px;height:190px;right:-70px;top:-90px;border-radius:50%;background:var(--accent);opacity:.16}
+.hero>*{position:relative}
+.name{font-size:24px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere;margin-bottom:14px}
+.label{font-size:13px;opacity:.75}
+.bal{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere;margin-bottom:8px}
+.bal.small{font-size:26px}
+.snap{font-size:12px;opacity:.75;margin-top:10px}
+h2{font-size:13px;font-weight:400;color:var(--muted);margin:0 0 4px}
+.entry{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.t{font-weight:550;overflow-wrap:anywhere}
+.d{font-size:13px;color:var(--muted)}
+.amt{font-weight:650;text-align:right;white-space:nowrap}
+.msg{color:var(--muted);text-align:center;padding:48px 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:28px}
+.card h3{font-size:17px;margin:0 0 14px}
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);outline:none}
+.field input:focus{border-color:var(--accent)}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dir button{padding:13px 8px;border-radius:14px;border:1px solid var(--line);font-weight:550;color:var(--muted)}
+.dir button[aria-pressed="true"][data-d="1"]{background:var(--out-soft);border-color:var(--out);color:var(--out)}
+.dir button[aria-pressed="true"][data-d="-1"]{background:var(--in-soft);border-color:var(--in);color:var(--in)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{padding:7px 13px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn{display:block;width:100%;padding:14px 12px;border-radius:14px;font-weight:600;text-align:center;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:inherit}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.err{color:var(--out);font-size:14px;min-height:20px;margin-bottom:6px}
+.hint{color:var(--muted);font-size:13px;line-height:1.45;margin:12px 0 0}
+.linkbox{word-break:break-all;font-size:12px;color:var(--muted);background:var(--bg);border-radius:12px;padding:10px 12px;margin:12px 0 10px;max-height:84px;overflow:auto}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px}
+</style>
+</head>
+<body>
+<div class="view">
+  <div class="brand">Hasap</div>
+  <div id="app"></div>
+</div>
+<script>
+(function(){
+'use strict';
+var L={
+ en:{youOwe:'You owe',youGet:'You are owed',settled:'All settled',history:'History',snap:'Snapshot from {d}. It does not update by itself.',
+     bad:'This link is incomplete or broken. Ask for it to be shared again.',lent:'You received',gave:'You gave',none:'No entries.',
+     addTitle:'Add an entry',iGot:'I received',iGave:'I gave',amount:'Amount',name:'Your name',note:'Note',send:'Send to be added',
+     sendHint:'This creates a message. Send it to the person who shared this page with you. The entry is added when they open it.',
+     needAmt:'Enter an amount above zero.',needName:'Enter your name.',copy:'Copy message',copied:'Copied',
+     msg:'{n} wants to add an entry in Hasap:',pTitle:'Entry from {n}',pOpen:'Add to Hasap',
+     pHint:'Open this link on the phone that has the Hasap app, then tap the button.',pGot:'received',pGave:'gave'},
+ tr:{youOwe:'Borcun',youGet:'Alacağın',settled:'Hesap kapalı',history:'Geçmiş',snap:'{d} tarihli görüntü. Kendiliğinden güncellenmez.',
+     bad:'Bu bağlantı eksik ya da bozuk. Yeniden paylaşılmasını iste.',lent:'Aldın',gave:'Verdin',none:'Kayıt yok.',
+     addTitle:'Kayıt ekle',iGot:'Aldım',iGave:'Verdim',amount:'Tutar',name:'Adın',note:'Not',send:'Eklenmesi için gönder',
+     sendHint:'Bu bir mesaj oluşturur. Bu sayfayı seninle paylaşan kişiye gönder. O açınca kayıt eklenir.',
+     needAmt:'Sıfırdan büyük bir tutar gir.',needName:'Adını yaz.',copy:'Mesajı kopyala',copied:'Kopyalandı',
+     msg:'{n} Hasap’a bir kayıt eklemek istiyor:',pTitle:'{n} kişisinden kayıt',pOpen:'Hasap’a ekle',
+     pHint:'Bu bağlantıyı Hasap uygulamasının olduğu telefonda aç, sonra düğmeye dokun.',pGot:'aldı',pGave:'verdi'},
+ tk:{youOwe:'Bergiň',youGet:'Algyň',settled:'Hasap ýapyk',history:'Taryh',snap:'{d} senesindäki görnüş. Özbaşdak täzelenmeýär.',
+     bad:'Bu baglanyşyk doly däl ýa-da bozuk. Täzeden paýlaşmagyny haýyş et.',lent:'Aldyň',gave:'Berdiň',none:'Ýazgy ýok.',
+     addTitle:'Ýazgy goş',iGot:'Aldym',iGave:'Berdim',amount:'Mukdar',name:'Adyň',note:'Bellik',send:'Goşulmagy üçin iber',
+     sendHint:'Bu bir habar döredýär. Ony şu sahypany seniň bilen paýlaşan adama iber. Ol açanda ýazgy goşulýar.',
+     needAmt:'Noldan uly mukdar ýaz.',needName:'Adyňy ýaz.',copy:'Habary göçür',copied:'Göçürildi',
+     msg:'{n} Hasap-a ýazgy goşmak isleýär:',pTitle:'{n} iberen ýazgy',pOpen:'Hasap-a goş',
+     pHint:'Bu baglanyşygy Hasap programmasy bar telefonda aç, soň düwmä bas.',pGot:'aldy',pGave:'berdi'}
+};
+var app=document.getElementById('app');
+function el(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=text; return e;}
+function fail(){ app.textContent=''; app.appendChild(el('div','msg',L.en.bad)); }
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function dec(h){h=h.replace(/-/g,'+').replace(/_/g,'/'); while(h.length%4)h+='='; return JSON.parse(decodeURIComponent(escape(atob(h))));}
+
+var raw=location.hash.replace(/^#/,''), d=null;
+try{ d=dec(raw); }catch(e){}
+if(!d || typeof d.n!=='string'){ fail(); return; }
+
+var lang=L[d.l]?d.l:'en', T=L[lang], loc=lang==='tr'?'tr-TR':lang==='tk'?'tk-TM':'en-GB';
+document.documentElement.lang=lang;
+function day(n){return new Date(n*86400000).toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'});}
+function money(c,cu){return (Math.abs(c)/100).toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cu;}
+function parseAmount(v){
+  v=String(v).replace(/\s/g,'').replace(',','.');
+  if(!/^\d*\.?\d+$|^\d+\.$/.test(v)) return 0;
+  var n=Math.round(parseFloat(v)*100);
+  return isFinite(n)&&n>0&&n<1e12?n:0;
+}
+
+/* ---------- an entry sent back by the person: shown to the owner ---------- */
+if(d.k==='p'){
+  if(typeof d.a!=='number' || !isFinite(d.a) || !d.a){ fail(); return; }
+  var nm=d.n.slice(0,80), cu=String(d.c||'').slice(0,6);
+  document.title='Hasap – '+nm;
+  var card=el('section','hero');
+  card.appendChild(el('div','label',T.pTitle.replace('{n}',nm)));
+  card.appendChild(el('div','big num',money(d.a,cu)));
+  card.appendChild(el('div','',nm+' '+(d.a>0?T.pGot:T.pGave)+(d.o?' · '+String(d.o).slice(0,120):'')));
+  app.appendChild(card);
+  var open=el('a','btn primary',T.pOpen);
+  open.href='intent://add?d='+raw+'#Intent;scheme=hasap;package=app.tally.wallet;end';
+  app.appendChild(open);
+  app.appendChild(el('p','hint',T.pHint));
+  return;
+}
+
+/* ---------- one person's page ---------- */
+if(!Array.isArray(d.e)){ fail(); return; }
+document.title='Hasap – '+d.n;
+/* Entries are stored from the sharer's side: positive means this person owes them.
+   The page is for this person, so it is shown from their side. */
+var entries=d.e.filter(function(e){return Array.isArray(e) && typeof e[0]==='number' && isFinite(e[0]);})
+  .map(function(e){return {a:Math.round(e[0]),c:String(e[1]||'').slice(0,6),n:String(e[2]||'').slice(0,120),t:+e[3]||0};});
+var curs=[], sums={};
+entries.forEach(function(e){ if(curs.indexOf(e.c)<0){curs.push(e.c);sums[e.c]=0;} sums[e.c]+=e.a; });
+
+var hero=el('section','hero');
+hero.appendChild(el('div','name',d.n.slice(0,80)));
+if(!curs.length){ hero.appendChild(el('div','label',T.settled)); }
+curs.forEach(function(c){
+  var b=sums[c];
+  hero.appendChild(el('div','label',b>0?T.youOwe:b<0?T.youGet:T.settled));
+  hero.appendChild(el('div','bal num'+(curs.length>1?' small':''),money(b,c)));
+});
+if(d.t) hero.appendChild(el('div','snap',T.snap.replace('{d}',day(+d.t))));
+app.appendChild(hero);
+
+app.appendChild(el('h2','',T.history));
+if(!entries.length) app.appendChild(el('div','msg',T.none));
+entries.forEach(function(e){
+  var row=el('div','entry'), left=el('div');
+  left.appendChild(el('div','t',e.n||(e.a>0?T.lent:T.gave)));
+  left.appendChild(el('div','d',day(e.t)));
+  row.appendChild(left);
+  row.appendChild(el('div','amt num '+(e.a>0?'out':e.a<0?'in':'zero'),(e.a>0?'−':e.a<0?'+':'')+money(e.a,e.c)));
+  app.appendChild(row);
+});
+
+/* ---------- form: the person proposes an entry ---------- */
+var opts=curs.concat(['€','$','TMT','zł','₺']).filter(function(c,i,a){return c && a.indexOf(c)===i;}).slice(0,7);
+var form=el('section','card');
+form.appendChild(el('h3','',T.addTitle));
+var dir=el('div','dir');
+[['1',T.iGot],['-1',T.iGave]].forEach(function(o,i){var b=el('button','',o[1]); b.type='button'; b.dataset.d=o[0]; b.setAttribute('aria-pressed',String(i===0)); dir.appendChild(b);});
+form.appendChild(dir);
+function field(label,id,attrs){var l=el('label','field'); l.appendChild(el('span','',label)); var i=el('input'); i.id=id; i.type='text'; i.autocomplete='off';
+  for(var k in attrs) i.setAttribute(k,attrs[k]); l.appendChild(i); form.appendChild(l); return i;}
+var fAmt=field(T.amount,'fAmt',{inputmode:'decimal',placeholder:'0.00'});
+var chips=el('div','chips');
+opts.forEach(function(c,i){var b=el('button','',c); b.type='button'; b.dataset.c=c; b.setAttribute('aria-pressed',String(i===0)); chips.appendChild(b);});
+form.appendChild(chips);
+var fName=field(T.name,'fName',{maxlength:'80'}); fName.value=d.n.slice(0,80);
+var fNote=field(T.note,'fNote',{maxlength:'120'});
+var err=el('div','err'); form.appendChild(err);
+var send=el('button','btn primary',T.send); send.type='button'; form.appendChild(send);
+var out=el('div'); form.appendChild(out);
+form.appendChild(el('p','hint',T.sendHint));
+app.appendChild(form);
+
+function press(group,btn){[].forEach.call(group.children,function(x){x.setAttribute('aria-pressed',String(x===btn));});}
+dir.onclick=function(e){var b=e.target.closest('button'); if(b) press(dir,b);};
+chips.onclick=function(e){var b=e.target.closest('button'); if(b) press(chips,b);};
+send.onclick=function(){
+  var amt=parseAmount(fAmt.value), nm=fName.value.trim();
+  if(!amt){ err.textContent=T.needAmt; return; }
+  if(!nm){ err.textContent=T.needName; return; }
+  err.textContent='';
+  var sign=dir.querySelector('[aria-pressed="true"]').dataset.d==='1'?1:-1;
+  var cu=chips.querySelector('[aria-pressed="true"]').dataset.c, note=fNote.value.trim();
+  var link=location.origin+location.pathname+'#'+enc({v:1,k:'p',i:d.i||'',n:nm,l:lang,a:sign*amt,c:cu,o:note,t:Math.floor(Date.now()/86400000)});
+  var text=T.msg.replace('{n}',nm)+'\n'+(sign>0?T.iGot:T.iGave)+' '+money(amt,cu)+(note?' · '+note:'')+'\n'+link;
+  out.textContent='';
+  out.appendChild(el('div','linkbox',text));
+  var copy=el('button','btn',T.copy); copy.type='button';
+  copy.onclick=function(){ try{ navigator.clipboard.writeText(text).then(function(){copy.textContent=T.copied;},function(){}); }catch(x){} };
+  out.appendChild(copy);
+  try{ if(navigator.share) navigator.share({text:text}).catch(function(){}); }catch(x){}
+};
+})();
+</script>
+</body>
+</html>
