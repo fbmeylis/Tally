@@ -26,8 +26,8 @@ import java.util.Locale;
 /**
  * Home screen widget: net balance, owed against owe, and a scrolling list of
  * everyone on the People tab (Family is left out). Tapping the currency chip
- * switches currency. Other currencies are converted in when "All converted"
- * is on in the app.
+ * switches currency, and debts in other currencies are converted into it with
+ * the last downloaded exchange rates.
  */
 public class HasapWidget extends AppWidgetProvider {
 
@@ -50,6 +50,7 @@ public class HasapWidget extends AppWidgetProvider {
         Locale loc = Locale.UK;
         String lang = "en";
         long in;
+        boolean converted;
         long out;
         final List<Row> rows = new ArrayList<>();
         final List<String> currencies = new ArrayList<>();
@@ -156,14 +157,13 @@ public class HasapWidget extends AppWidgetProvider {
                 if ("tr".equals(l) || "en".equals(l) || "tk".equals(l)) {
                     lang = l;
                 }
-                boolean conv = d.optBoolean("conv", false);
                 double tmt = d.optDouble("tmt", 0);
                 if (Double.isNaN(tmt)) {
                     tmt = 0;
                 }
                 JSONObject rates = null;
                 String raw = Backup.prefs(c).getString("rates", "");
-                if (conv && !raw.isEmpty()) {
+                if (!raw.isEmpty()) {
                     rates = new JSONObject(raw).optJSONObject("rates");
                 }
                 JSONArray people = d.optJSONArray("people");
@@ -208,6 +208,7 @@ public class HasapWidget extends AppWidgetProvider {
                             double rFrom = rate(ec, rates, tmt);
                             if (rFrom > 0 && rTo > 0) {
                                 sum += amount / rFrom * rTo;
+                                out.converted = true;
                                 counted = true;
                             }
                         }
@@ -241,7 +242,7 @@ public class HasapWidget extends AppWidgetProvider {
         Data d = compute(c);
 
         v.setTextViewText(R.id.w_cur, d.currencies.size() > 1 ? d.cur + "  ⇄" : d.cur);
-        v.setTextViewText(R.id.w_net, signed(d.in - d.out, d.cur, d.loc));
+        v.setTextViewText(R.id.w_net, (d.converted ? "\u2248 " : "") + signed(d.in - d.out, d.cur, d.loc));
         v.setTextViewText(R.id.w_in, "↑ " + money(d.in, d.cur, d.loc));
         v.setTextViewText(R.id.w_out, "↓ " + money(d.out, d.cur, d.loc));
         if (d.in + d.out > 0) {
