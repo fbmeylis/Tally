@@ -1,22 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tally</title>
 <style>
-/* Layout idea: one quiet column. Balance on top, people below, ranked by amount. */
+/* Layout idea: one column. A tinted balance card that takes the phone's own colour,
+   a beam that weighs "owed" against "owe", then people ranked by amount. */
 :root{
   --bg:#F5F6F3; --surface:#FFFFFF; --ink:#151A1B; --muted:#6C7477; --line:#E2E5E0;
+  --accent:#1F5C55; --on-accent:#FFFFFF; --soft:#D8ECE7; --on-soft:#0C2B27;
   --in:#0E6B55; --in-soft:#DCEFE8; --out:#B8452C; --out-soft:#F6E2DC;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0F1213; --surface:#181C1E; --ink:#ECEFED; --muted:#8C9598; --line:#262C2E;
-    --in:#56C7A6; --in-soft:#15332B; --out:#F08D73; --out-soft:#3A201A;
-    color-scheme:dark;
-  }
+:root[data-theme="dark"]{
+  --bg:#0F1213; --surface:#181C1E; --ink:#ECEFED; --muted:#8C9598; --line:#2A3032;
+  --accent:#8AD6C8; --on-accent:#06302B; --soft:#1D4640; --on-soft:#CDEFE8;
+  --in:#56C7A6; --in-soft:#15332B; --out:#F08D73; --out-soft:#3A201A;
+  color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -28,85 +29,109 @@ input{-webkit-user-select:text;user-select:text}
 .num{font-variant-numeric:tabular-nums}
 .in{color:var(--in)} .out{color:var(--out)} .zero{color:var(--muted)}
 [hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.view{max-width:520px;margin:0 auto;padding:12px 20px 120px;min-height:100%}
+.view{max-width:520px;margin:0 auto;padding:12px 20px 130px;min-height:100%}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
-.brand{font-weight:650;letter-spacing:-.01em}
+.brand{font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .icon{width:44px;height:44px;margin-right:-12px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--muted)}
 .icon:active{background:var(--line)}
 
-.summary{padding:28px 0 24px}
-.label{font-size:13px;color:var(--muted)}
-.net{font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1.1;margin:6px 0 20px;overflow-wrap:anywhere}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{display:block;font-size:18px;font-weight:600;margin-top:2px;overflow-wrap:anywhere}
+.curs{display:flex;gap:6px;overflow-x:auto;margin:6px -20px 0;padding:0 20px;scrollbar-width:none}
+.curs::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:550;color:var(--muted)}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
-.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 4px}
-.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{padding:7px 12px;border-radius:8px;font-size:14px;color:var(--muted)}
+.hero{position:relative;overflow:hidden;background:var(--soft);color:var(--on-soft);border-radius:28px;padding:22px 22px 20px;margin:14px 0 22px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:var(--accent);pointer-events:none}
+.hero::before{width:190px;height:190px;right:-70px;top:-90px;opacity:.16}
+.hero::after{width:90px;height:90px;right:46px;top:-52px;opacity:.12}
+.hero>*{position:relative}
+.label{font-size:13px;color:var(--muted)}
+.hero .label{color:inherit;opacity:.75}
+.net{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:6px 0 20px;overflow-wrap:anywhere}
+.beam{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;background:var(--bg)}
+.beam i{display:block;height:100%;min-width:0;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1)}
+.beam .bi{background:var(--in)} .beam .bo{background:var(--out)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.split div:last-child{text-align:right}
+.split b{display:block;font-size:18px;font-weight:650;overflow-wrap:anywhere}
+#rateNote{margin-top:14px;font-size:12px;line-height:1.4}
+
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:8px 0 4px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;font-size:14px;color:var(--muted);flex:1;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:550}
-.sort{font-size:14px;color:var(--muted);padding:8px 0 8px 8px;white-space:nowrap}
+.sort{font-size:14px;color:var(--accent);font-weight:550;padding:8px 0 8px 8px;white-space:nowrap}
 
 .list{list-style:none;margin:0;padding:0}
-.row{display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;width:100%;text-align:left;
+.list li{animation:rise .35s both}
+.row{display:grid;grid-template-columns:42px 1fr auto;column-gap:12px;align-items:center;width:100%;text-align:left;
   padding:14px 0 12px;border-bottom:1px solid var(--line)}
 .row:active{opacity:.6}
-.av{width:40px;height:40px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--muted)}
+.av{width:42px;height:42px;border-radius:14px;background:var(--soft);color:var(--on-soft);display:grid;place-items:center;font-size:14px;font-weight:650}
 .who{min-width:0}
 .name{display:block;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{display:block;font-size:13px;color:var(--muted)}
-.amt{font-weight:600;text-align:right}
-.bar{grid-column:2/4;height:3px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:2px;background:currentColor}
+.amt{font-weight:650;text-align:right}
+.bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:currentColor;transform-origin:left;animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
 .empty{color:var(--muted);text-align:center;padding:48px 16px;line-height:1.5}
 
-.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);
-  padding:15px 26px;border-radius:999px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.fab:active{transform:translateX(-50%) scale(.97)}
+.fab{position:fixed;right:max(20px,calc(50% - 240px));bottom:24px;background:var(--accent);color:var(--on-accent);
+  padding:16px 22px;border-radius:20px;font-weight:650;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:transform .15s}
+.fab:active{transform:scale(.95)}
 
-.back{color:var(--muted);padding:12px 12px 12px 0;font-size:15px}
-.dname{font-size:26px;font-weight:650;letter-spacing:-.02em;margin:20px 0 4px;overflow-wrap:anywhere}
-.dbal{font-size:38px;font-weight:650;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
-.acts{display:flex;gap:10px;margin:22px 0 26px}
-.btn{flex:1;padding:14px 12px;border-radius:12px;font-weight:600;text-align:center;border:1px solid var(--line);background:var(--surface)}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.back{color:var(--accent);font-weight:550;padding:12px 12px 12px 0;font-size:15px}
+.dname{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:20px 0 10px;overflow-wrap:anywhere}
+.dbal{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere;margin-bottom:8px}
+.dbal.small{font-size:28px}
+.acts{display:flex;gap:10px;margin:16px 0 26px}
+.btn{flex:1;padding:14px 12px;border-radius:14px;font-weight:600;text-align:center;border:1px solid var(--line);background:var(--surface)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .btn.danger{color:var(--out)}
 .btn:active{opacity:.7}
 .entry{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}
 .link{color:var(--muted);font-size:14px;padding:16px 0;text-decoration:underline;text-underline-offset:3px}
 
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--surface);
-  border-radius:20px 20px 0 0;padding:10px 20px 24px;transform:translateY(105%);transition:transform .22s ease;
+  border-radius:28px 28px 0 0;padding:10px 20px 24px;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);
   max-height:92%;overflow-y:auto}
 .sheet.on{transform:none}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
-.sheet h2{font-size:18px;margin:0 0 16px;font-weight:650}
+.sheet h2{font-size:18px;margin:0 0 16px;font-weight:700}
 .field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.field input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none}
-.field input:focus{border-color:var(--ink)}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);outline:none}
+.field input:focus{border-color:var(--accent)}
 .inline{display:flex;gap:8px}
 .inline input{flex:1;min-width:0}
 .inline .btn{flex:none;padding:13px 14px;font-weight:550;font-size:14px}
 .dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.dir button{padding:13px 8px;border-radius:12px;border:1px solid var(--line);font-weight:550;color:var(--muted)}
+.dir button{padding:13px 8px;border-radius:14px;border:1px solid var(--line);font-weight:550;color:var(--muted)}
 .dir button[aria-pressed="true"][data-d="1"]{background:var(--in-soft);border-color:var(--in);color:var(--in)}
 .dir button[aria-pressed="true"][data-d="-1"]{background:var(--out-soft);border-color:var(--out);color:var(--out)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
-.chips button{padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.chips button{padding:7px 13px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .err{color:var(--out);font-size:14px;min-height:20px;margin:-4px 0 8px}
-.menu button{display:block;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}
-.menu button small{display:block;color:var(--muted);font-size:13px}
-.menu button:last-child{border-bottom:0}
+.menu>button{display:block;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}
+.menu small{display:block;color:var(--muted);font-size:13px}
+.menu>button:last-child{border-bottom:0}
+.opt{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.opt>span{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .stack{display:flex;flex-direction:column;gap:10px}
+.stack .btn{flex:none}
 .note{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.45}
+.status{background:var(--soft);color:var(--on-soft);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
 
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
-  padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center}
 .toast.on{opacity:1}
 </style>
 </head>
@@ -117,19 +142,22 @@ input{-webkit-user-select:text;user-select:text}
     <div class="brand">Tally</div>
     <button class="icon" id="menuBtn" aria-label="Menu">&#8943;</button>
   </div>
-  <section class="summary">
-    <div class="label" id="netLabel">Net balance</div>
+  <div class="curs" id="curs" hidden></div>
+  <section class="hero">
+    <div class="label" id="netLabel"></div>
     <div class="net num" id="net"></div>
+    <div class="beam"><i class="bi" id="beamIn"></i><i class="bo" id="beamOut"></i></div>
     <div class="split">
-      <div class="stat"><span class="label">Owed to you</span><b class="num in" id="totIn"></b></div>
-      <div class="stat"><span class="label">You owe</span><b class="num out" id="totOut"></b></div>
+      <div><span class="label" id="lblIn"></span><b class="num" id="totIn"></b></div>
+      <div><span class="label" id="lblOut"></span><b class="num" id="totOut"></b></div>
     </div>
+    <div class="label" id="rateNote" hidden></div>
   </section>
   <div class="tools">
     <div class="seg" id="filter">
-      <button data-f="all">All</button>
-      <button data-f="in">Owe me</button>
-      <button data-f="out">I owe</button>
+      <button data-f="all"></button>
+      <button data-f="in"></button>
+      <button data-f="out"></button>
     </div>
     <button class="sort" id="sortBtn"></button>
   </div>
@@ -139,7 +167,7 @@ input{-webkit-user-select:text;user-select:text}
 
 <div class="view" id="detail" hidden></div>
 
-<button class="fab" id="fab">+ Add debt</button>
+<button class="fab" id="fab"></button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -149,11 +177,93 @@ input{-webkit-user-select:text;user-select:text}
 'use strict';
 var A = window.Android || null;
 var KEY = 'tally-data';
-var S = {currency:'zł', people:[]};
-var ui = {filter:'all', desc:true, person:null, sheet:false};
+var COMMON = ['€','$','TMT','zł','₺'];
+var S = {currency:'zł', lang:null, theme:'system', conv:false, people:[]};
+var RATES = null;   /* {rates:{USD:1,PLN:..}, time:ms} */
+var CODES = {'zł':'PLN','€':'EUR','$':'USD','₺':'TRY','TL':'TRY','£':'GBP','¥':'JPY','₽':'RUB','₴':'UAH','₹':'INR','₼':'AZN'};
+var ui = {filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
+var SYS = {night:false, dyn:null};
 var $ = function(id){return document.getElementById(id);};
 
+/* ---------- words ---------- */
+var L = {
+en:{
+ net:'Net balance', netIn:'Overall, you are owed', netOut:'Overall, you owe', owed:'Owed to you', owe:'You owe',
+ fAll:'All', fIn:'Owe me', fOut:'I owe', sortD:'Largest first', sortA:'Smallest first',
+ owesYou:'owes you', youOwe:'you owe', settled:'settled', allSettled:'all settled', add:'Add debt',
+ empty0:'No debts yet. Tap “Add debt” and pick someone from your contacts.',
+ emptyIn:'Nobody owes you right now.', emptyOut:'You don’t owe anyone right now.',
+ back:'Back', addEntry:'Add entry', settle:'Settle up', history:'History', noEntries:'No entries.', remove:'Remove {n}',
+ theyOwe:'They owe me', iOwe:'I owe them', entIn:'They owe you', entOut:'You owe them',
+ who:'Who', name:'Name', contacts:'Contacts', amount:'Amount', currency:'Currency',
+ note:'Note (optional)', notePh:'Lunch, taxi, rent…', save:'Save', cancel:'Cancel', newFor:'New entry for {n}',
+ errName:'Add a name or pick a contact.', errAmt:'Enter an amount above zero, like 25 or 12.50.',
+ settleQ:'Settle up with {n}?', settleT:'The balance goes to zero and the history stays.', settleY:'Mark as settled', settledNote:'Settled up',
+ rmQ:'Remove {n}?', rmT:'This deletes their balance and history.', rmY:'Remove',
+ delQ:'Delete this entry?', delT:'The balance will be recalculated.', delY:'Delete entry',
+ settings:'Settings', language:'Language', theme:'Theme', thSys:'System', thLight:'Light', thDark:'Dark',
+ defCur:'Default currency', curHint:'Symbol or code',
+ auto:'Automatic backup', autoOff:'Off', autoOn:'Every day at {t}',
+ autoFile:'Backup file', autoNoFile:'Not chosen yet', autoChoose:'Choose file in Google Drive', autoChange:'Change file',
+ autoTime:'Time', autoTurnOn:'Turn on daily backup', autoTurnOff:'Turn off daily backup',
+ autoNote:'In the picker, choose Drive. The same file is overwritten each day. Android may run it a little after the set time to save battery.',
+ autoLast:'Last backup: {d}', autoNever:'No backup yet', autoFailed:'Last attempt failed ({d})', autoNow:'Back up now',
+ autoNeedFile:'Choose a backup file first',
+ exp:'Save a backup file', expS:'One-off copy. Choose Drive in the picker.',
+ imp:'Restore from backup', impS:'Replaces what is on this phone.',
+ keep:'Send summary to Google Keep', keepS:'Creates a note with everyone’s balance.',
+ restoreQ:'Restore this backup?', restoreT:'It has {n} people and replaces everything on this phone.', restoreY:'Restore',
+ restored:'Backup restored', notBackup:'That file is not a Tally backup',
+ n_backup_saved:'Backup saved', n_backup_failed:'Backup failed, try again', n_failed:'That didn’t work, try again',
+ n_no_contacts_app:'No contacts app found', n_no_picker:'No file picker found', n_no_name:'That contact has no name',
+ n_nothing_to_share:'Nothing can receive the summary',
+ sOwesYou:'{n} owes you {a}', sYouOwe:'You owe {n} {a}', sAllSettled:'Everything is settled.',
+ allCur:'All converted', rateNote:'All currencies converted at rates from {d}. Rates by ExchangeRate-API.',
+ noRate:'Not included, no rate: {c}', noRates:'Exchange rates aren’t loaded yet. Connect to the internet and try again.',
+ share:'Share', shOwesMe:'{n} owes me {a}', shIOwe:'I owe {n} {a}', shSettled:'All settled with {n}', shHistory:'History'
+},
+tr:{
+ net:'Net bakiye', netIn:'Genel olarak alacaklısın', netOut:'Genel olarak borçlusun', owed:'Alacağın', owe:'Borcun',
+ fAll:'Tümü', fIn:'Bana borçlu', fOut:'Ben borçluyum', sortD:'Önce en büyük', sortA:'Önce en küçük',
+ owesYou:'sana borçlu', youOwe:'sen borçlusun', settled:'kapandı', allSettled:'hesap kapandı', add:'Borç ekle',
+ empty0:'Henüz borç yok. “Borç ekle”ye dokun ve rehberinden birini seç.',
+ emptyIn:'Şu anda kimse sana borçlu değil.', emptyOut:'Şu anda kimseye borcun yok.',
+ back:'Geri', addEntry:'Kayıt ekle', settle:'Hesabı kapat', history:'Geçmiş', noEntries:'Kayıt yok.', remove:'{n} kişisini sil',
+ theyOwe:'O bana borçlu', iOwe:'Ben ona borçluyum', entIn:'Sana borçlandı', entOut:'Ona borçlandın',
+ who:'Kim', name:'İsim', contacts:'Rehber', amount:'Tutar', currency:'Para birimi',
+ note:'Not (isteğe bağlı)', notePh:'Yemek, taksi, kira…', save:'Kaydet', cancel:'Vazgeç', newFor:'{n} için yeni kayıt',
+ errName:'Bir isim yaz ya da rehberden seç.', errAmt:'Sıfırdan büyük bir tutar gir, örneğin 25 ya da 12,50.',
+ settleQ:'{n} ile hesap kapatılsın mı?', settleT:'Bakiye sıfırlanır, geçmiş kalır.', settleY:'Kapandı olarak işaretle', settledNote:'Hesap kapatıldı',
+ rmQ:'{n} silinsin mi?', rmT:'Bakiyesi ve geçmişi silinir.', rmY:'Sil',
+ delQ:'Bu kayıt silinsin mi?', delT:'Bakiye yeniden hesaplanır.', delY:'Kaydı sil',
+ settings:'Ayarlar', language:'Dil', theme:'Tema', thSys:'Sistem', thLight:'Açık', thDark:'Koyu',
+ defCur:'Varsayılan para birimi', curHint:'Simge ya da kod',
+ auto:'Otomatik yedekleme', autoOff:'Kapalı', autoOn:'Her gün {t}',
+ autoFile:'Yedek dosyası', autoNoFile:'Henüz seçilmedi', autoChoose:'Google Drive’da dosya seç', autoChange:'Dosyayı değiştir',
+ autoTime:'Saat', autoTurnOn:'Günlük yedeklemeyi aç', autoTurnOff:'Günlük yedeklemeyi kapat',
+ autoNote:'Seçicide Drive’ı seç. Her gün aynı dosyanın üzerine yazılır. Android pil tasarrufu için ayarlanan saatten biraz sonra çalıştırabilir.',
+ autoLast:'Son yedek: {d}', autoNever:'Henüz yedek yok', autoFailed:'Son deneme başarısız ({d})', autoNow:'Şimdi yedekle',
+ autoNeedFile:'Önce bir yedek dosyası seç',
+ exp:'Yedek dosyası kaydet', expS:'Tek seferlik kopya. Seçicide Drive’ı seç.',
+ imp:'Yedekten geri yükle', impS:'Bu telefondaki verilerin yerini alır.',
+ keep:'Özeti Google Keep’e gönder', keepS:'Herkesin bakiyesiyle bir not oluşturur.',
+ restoreQ:'Bu yedek geri yüklensin mi?', restoreT:'{n} kişi içeriyor ve bu telefondaki her şeyin yerini alır.', restoreY:'Geri yükle',
+ restored:'Yedek geri yüklendi', notBackup:'Bu dosya bir Tally yedeği değil',
+ n_backup_saved:'Yedek kaydedildi', n_backup_failed:'Yedekleme başarısız, tekrar dene', n_failed:'Olmadı, tekrar dene',
+ n_no_contacts_app:'Rehber uygulaması bulunamadı', n_no_picker:'Dosya seçici bulunamadı', n_no_name:'Bu kişinin adı yok',
+ n_nothing_to_share:'Özeti alabilecek uygulama yok',
+ sOwesYou:'{n} sana {a} borçlu', sYouOwe:'{n} kişisine {a} borçlusun', sAllSettled:'Tüm hesaplar kapalı.',
+ allCur:'Hepsi çevrilmiş', rateNote:'Tüm para birimleri {d} tarihli kurlarla çevrildi. Kurlar: ExchangeRate-API.',
+ noRate:'Dahil değil, kur yok: {c}', noRates:'Döviz kurları henüz yüklenmedi. İnternete bağlanıp tekrar dene.',
+ share:'Paylaş', shOwesMe:'{n} bana {a} borçlu', shIOwe:'{n} kişisine {a} borçluyum', shSettled:'{n} ile hesap kapalı', shHistory:'Geçmiş'
+}};
+function lang(){return S.lang==='tr'||S.lang==='en' ? S.lang : ((navigator.language||'en').toLowerCase().indexOf('tr')===0?'tr':'en');}
+function loc(){return lang()==='tr'?'tr-TR':'en-GB';}
+function t(k,v){var s=(L[lang()]||L.en)[k]; if(s===undefined) s=L.en[k]; if(s===undefined) return k;
+  if(v) for(var x in v) s=s.split('{'+x+'}').join(v[x]); return s;}
+
 /* ---------- data ---------- */
+function cur1(c,fb){return typeof c==='string' && c.trim() ? c.trim().slice(0,6) : fb;}
 function valid(d){
   return d && Array.isArray(d.people) && d.people.every(function(p){
     return p && typeof p.name==='string' && Array.isArray(p.entries) &&
@@ -161,9 +271,11 @@ function valid(d){
   });
 }
 function clean(d){
-  return {currency: typeof d.currency==='string' && d.currency.trim() ? d.currency.trim().slice(0,6) : 'zł',
+  var def = cur1(d.currency,'zł');
+  return {currency:def, lang:d.lang==='tr'||d.lang==='en'?d.lang:null,
+    theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv,
     people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80),
-      entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount),
+      entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def),
         note:typeof e.note==='string'?e.note.slice(0,120):'', date:typeof e.date==='number'?e.date:Date.now()};})};})};
 }
 function load(){
@@ -177,17 +289,45 @@ function persist(){
   try{ if(A) A.save(j); else localStorage.setItem(KEY,j); }catch(e){}
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
-function bal(p){var s=0;for(var i=0;i<p.entries.length;i++)s+=p.entries[i].amount;return s;}
+function bal(p,c){var s=0;for(var i=0;i<p.entries.length;i++)if(p.entries[i].cur===c)s+=p.entries[i].amount;return s;}
+function pcurs(p){var o=[];p.entries.forEach(function(e){if(o.indexOf(e.cur)<0)o.push(e.cur);});return o;}
+function usedCurs(){var o=[];S.people.forEach(function(p){pcurs(p).forEach(function(c){if(o.indexOf(c)<0)o.push(c);});});
+  var i=o.indexOf(S.currency); if(i>0){o.splice(i,1);o.unshift(S.currency);} return o.length?o:[S.currency];}
 function find(id){for(var i=0;i<S.people.length;i++)if(S.people[i].id===id)return S.people[i];return null;}
 function byName(n){n=n.trim().toLowerCase();for(var i=0;i<S.people.length;i++)if(S.people[i].name.trim().toLowerCase()===n)return S.people[i];return null;}
 
+/* ---------- exchange rates ---------- */
+function code(c){ if(CODES[c]) return CODES[c]; var u=String(c).toUpperCase(); return /^[A-Z]{3}$/.test(u)?u:null; }
+function rate(c){ var k=code(c); return RATES && RATES.rates && k && RATES.rates[k]>0 ? RATES.rates[k] : 0; }
+function haveRates(){ return !!(RATES && RATES.rates && RATES.rates.USD); }
+function setRates(raw){ try{ var d=JSON.parse(raw); if(d && d.rates && d.rates.USD){ RATES=d; return true; } }catch(e){} return false; }
+function refreshRates(){
+  if(A){ try{ if(A.refreshRates) A.refreshRates(); }catch(e){} return; }
+  try{ fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(d){
+    if(d && d.rates){ RATES={rates:d.rates,time:Date.now()}; if(!ui.person) renderHome(); } }).catch(function(){}); }catch(e){}
+}
+/* A person's whole balance in one currency. Currencies without a rate are collected in `missing`. */
+function convBal(p,to,missing){
+  var s=0, rt=rate(to);
+  pcurs(p).forEach(function(c){
+    var b=bal(p,c); if(!b) return;
+    if(c===to){ s+=b; return; }
+    var rf=rate(c);
+    if(!rf || !rt){ if(missing.indexOf(c)<0) missing.push(c); return; }
+    s+=b/rf*rt;
+  });
+  return Math.round(s);
+}
+
 /* ---------- format ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function money(c){return (Math.abs(c)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+S.currency;}
-function signed(c){return (c>0?'+':c<0?'−':'')+money(c);}
+function money(c,cu){return (Math.abs(c)/100).toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cu;}
+function signed(c,cu){return (c>0?'+':c<0?'−':'')+money(c,cu);}
 function cls(c){return c>0?'in':c<0?'out':'zero';}
 function initials(n){var w=n.trim().split(/\s+/);return ((w[0]||'?').charAt(0)+(w.length>1?w[w.length-1].charAt(0):'')).toUpperCase();}
-function day(t){return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+function day(ms){return new Date(ms).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'});}
+function stamp(ms){return new Date(ms).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function pad(n){return (n<10?'0':'')+n;}
 function parseAmount(v){
   v = String(v).replace(/\s/g,'').replace(',','.');
   if(!/^\d*\.?\d+$|^\d+\.$/.test(v)) return 0;
@@ -195,20 +335,61 @@ function parseAmount(v){
   return isFinite(n) && n>0 && n<1e12 ? n : 0;
 }
 
+/* ---------- theme ---------- */
+function applyTheme(){
+  var dark = S.theme==='dark' || (S.theme!=='light' && SYS.night);
+  var r = document.documentElement, d = SYS.dyn;
+  r.setAttribute('data-theme', dark?'dark':'light');
+  r.setAttribute('lang', lang());
+  var map = !d ? {} : dark
+    ? {bg:d.n900, surface:d.n800, line:d.n700, accent:d.a200, 'on-accent':d.a800, soft:d.a700, 'on-soft':d.a100}
+    : {bg:d.n50, surface:d.n10, line:d.n100, accent:d.a600, 'on-accent':'#FFFFFF', soft:d.a100, 'on-soft':d.a900};
+  ['bg','surface','line','accent','on-accent','soft','on-soft'].forEach(function(k){
+    if(map[k]) r.style.setProperty('--'+k,map[k]); else r.style.removeProperty('--'+k);
+  });
+  try{ if(A && A.setBars) A.setBars(getComputedStyle(r).getPropertyValue('--bg').trim(), !dark); }catch(e){}
+}
+
 /* ---------- home ---------- */
+function countTo(el,to,cu){
+  var from = ui.shownNet; ui.shownNet = to;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(from===to || still || el.dataset.cu!==cu){ el.dataset.cu=cu; el.textContent=signed(to,cu); return; }
+  var t0=null;
+  (function step(ts){ if(t0===null)t0=ts; var k=Math.min(1,(ts-t0)/450); k=1-Math.pow(1-k,3);
+    el.textContent=signed(Math.round(from+(to-from)*k),cu); if(k<1 && ui.shownNet===to) requestAnimationFrame(step); else el.textContent=signed(ui.shownNet,cu);
+  })(performance.now());
+}
 function renderHome(){
-  var rows = S.people.map(function(p){return {p:p,b:bal(p)};});
+  var used = usedCurs();
+  var conv = !!S.conv && haveRates();
+  var curs = conv ? used.concat([S.currency],COMMON).filter(function(c,i,a){return a.indexOf(c)===i;}) : used;
+  if(curs.indexOf(ui.cur)<0) ui.cur = curs[0];
+  var cu = ui.cur, missing = [];
+  var showConv = used.length>1 || conv;
+  $('curs').hidden = curs.length<2 && !showConv;
+  $('curs').innerHTML = (showConv?'<button class="pill" id="convBtn" aria-pressed="'+conv+'">≈ '+esc(t('allCur'))+'</button>':'')+
+    curs.map(function(c){return '<button class="pill" data-cur="'+esc(c)+'" aria-pressed="'+(c===cu)+'">'+esc(c)+'</button>';}).join('');
+
+  var rows = conv
+    ? S.people.map(function(p){return {p:p,b:convBal(p,cu,missing)};})
+    : S.people.filter(function(p){return !p.entries.length || pcurs(p).indexOf(cu)>=0;}).map(function(p){return {p:p,b:bal(p,cu)};});
+  var rn = $('rateNote'); rn.hidden = !conv;
+  if(conv) rn.textContent = t('rateNote',{d:day(RATES.time||Date.now())}) + (missing.length?' '+t('noRate',{c:missing.join(', ')}):'');
   var tin=0,tout=0;
   rows.forEach(function(r){ if(r.b>0) tin+=r.b; else tout-=r.b; });
   var net = tin-tout;
-  $('net').textContent = signed(net);
-  $('net').className = 'net num '+cls(net);
-  $('netLabel').textContent = net>0 ? 'Overall, you are owed' : net<0 ? 'Overall, you owe' : 'Net balance';
-  $('totIn').textContent = money(tin);
-  $('totOut').textContent = money(tout);
+  countTo($('net'),net,cu);
+  $('netLabel').textContent = net>0 ? t('netIn') : net<0 ? t('netOut') : t('net');
+  $('lblIn').textContent=t('owed'); $('lblOut').textContent=t('owe');
+  $('totIn').textContent = money(tin,cu);
+  $('totOut').textContent = money(tout,cu);
+  $('beamIn').style.flexGrow = tin; $('beamOut').style.flexGrow = tout;
+  $('fab').textContent = '+ '+t('add');
 
-  [].forEach.call($('filter').children,function(b){b.setAttribute('aria-pressed', String(b.dataset.f===ui.filter));});
-  $('sortBtn').textContent = ui.desc ? 'Largest first ↓' : 'Smallest first ↑';
+  var names={all:'fAll','in':'fIn',out:'fOut'};
+  [].forEach.call($('filter').children,function(b){b.textContent=t(names[b.dataset.f]);b.setAttribute('aria-pressed', String(b.dataset.f===ui.filter));});
+  $('sortBtn').textContent = ui.desc ? t('sortD')+' ↓' : t('sortA')+' ↑';
 
   var shown = rows.filter(function(r){return ui.filter==='all' || (ui.filter==='in'?r.b>0:r.b<0);});
   shown.sort(function(a,b){
@@ -219,197 +400,269 @@ function renderHome(){
   });
   var max = shown.reduce(function(m,r){return Math.max(m,Math.abs(r.b));},0);
 
-  $('list').innerHTML = shown.map(function(r){
+  $('list').innerHTML = shown.map(function(r,i){
     var w = max ? Math.max(2,Math.round(Math.abs(r.b)/max*100)) : 0;
-    var sub = r.b>0?'owes you':r.b<0?'you owe':'settled';
-    return '<li><button class="row" data-id="'+esc(r.p.id)+'">'+
+    var sub = r.b>0?t('owesYou'):r.b<0?t('youOwe'):t('settled');
+    return '<li style="animation-delay:'+Math.min(i,8)*35+'ms"><button class="row" data-id="'+esc(r.p.id)+'">'+
       '<span class="av">'+esc(initials(r.p.name))+'</span>'+
-      '<span class="who"><span class="name">'+esc(r.p.name)+'</span><span class="sub">'+sub+'</span></span>'+
-      '<span class="amt num '+cls(r.b)+'">'+esc(money(r.b))+'</span>'+
+      '<span class="who"><span class="name">'+esc(r.p.name)+'</span><span class="sub">'+esc(sub)+'</span></span>'+
+      '<span class="amt num '+cls(r.b)+'">'+esc(money(r.b,cu))+'</span>'+
       '<span class="bar '+cls(r.b)+'"><i style="width:'+w+'%"></i></span>'+
       '</button></li>';
   }).join('');
 
   var e = $('empty');
   e.hidden = shown.length>0;
-  if(!shown.length){
-    e.textContent = !S.people.length ? 'No debts yet. Tap "Add debt" and pick someone from your contacts.'
-      : ui.filter==='in' ? 'Nobody owes you right now.' : 'You don’t owe anyone right now.';
-  }
+  if(!shown.length) e.textContent = !S.people.length ? t('empty0') : ui.filter==='out' ? t('emptyOut') : t('emptyIn');
 }
 
 /* ---------- person ---------- */
 function renderDetail(){
   var p = find(ui.person);
   if(!p){ ui.person=null; show(); return; }
-  var b = bal(p);
-  var cap = b>0?'owes you':b<0?'you owe':'all settled';
+  var cs = pcurs(p); if(!cs.length) cs=[S.currency];
+  var any = cs.some(function(c){return bal(p,c)!==0;});
   var entries = p.entries.slice().sort(function(a,c){return c.date-a.date;});
   $('detail').innerHTML =
-    '<div class="top"><button class="back" id="backBtn">‹ Back</button></div>'+
+    '<div class="top"><button class="back" id="backBtn">‹ '+esc(t('back'))+'</button>'+
+      (A&&A.shareText?'<button class="back" id="shareBtn" style="padding-right:0">'+esc(t('share'))+' ↗</button>':'')+'</div>'+
     '<div class="dname">'+esc(p.name)+'</div>'+
-    '<div class="label">'+cap+'</div>'+
-    '<div class="dbal num '+cls(b)+'">'+esc(money(b))+'</div>'+
-    '<div class="acts"><button class="btn primary" id="addHere">Add entry</button>'+
-      (b!==0?'<button class="btn" id="settle">Settle up</button>':'')+'</div>'+
-    '<div class="label">History</div>'+
+    cs.map(function(c){ var b=bal(p,c);
+      return '<div class="label">'+esc(b>0?t('owesYou'):b<0?t('youOwe'):t('allSettled'))+'</div>'+
+             '<div class="dbal num '+cls(b)+(cs.length>1?' small':'')+'">'+esc(money(b,c))+'</div>';}).join('')+
+    '<div class="acts"><button class="btn primary" id="addHere">'+esc(t('addEntry'))+'</button>'+
+      (any?'<button class="btn" id="settle">'+esc(t('settle'))+'</button>':'')+'</div>'+
+    '<div class="label">'+esc(t('history'))+'</div>'+
     (entries.length?entries.map(function(e){
-      var t = e.note || (e.amount>0?'They owe you':'You owe them');
-      return '<button class="entry" data-e="'+esc(e.id)+'"><span class="who"><span class="name">'+esc(t)+
-        '</span><span class="sub">'+esc(day(e.date))+'</span></span><span class="amt num '+cls(e.amount)+'">'+esc(signed(e.amount))+'</span></button>';
-    }).join(''):'<div class="empty">No entries.</div>')+
-    '<button class="link" id="removePerson">Remove '+esc(p.name)+'</button>';
+      var tx = e.note || (e.amount>0?t('entIn'):t('entOut'));
+      return '<button class="entry" data-e="'+esc(e.id)+'"><span class="who"><span class="name">'+esc(tx)+
+        '</span><span class="sub">'+esc(day(e.date))+'</span></span><span class="amt num '+cls(e.amount)+'">'+esc(signed(e.amount,e.cur))+'</span></button>';
+    }).join(''):'<div class="empty">'+esc(t('noEntries'))+'</div>')+
+    '<button class="link" id="removePerson">'+esc(t('remove',{n:p.name}))+'</button>';
 }
 
 function show(){
   var d = !!ui.person;
   $('home').hidden = d; $('detail').hidden = !d; $('fab').hidden = d;
   if(d) renderDetail(); else renderHome();
-  window.scrollTo(0,0);
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html){
+function openSheet(kind,html){
   $('sheet').innerHTML = '<div class="grab"></div>'+html;
-  $('sheet').classList.add('on'); $('scrim').classList.add('on'); ui.sheet=true;
+  $('sheet').classList.add('on'); $('scrim').classList.add('on'); ui.sheet=kind;
 }
 function closeSheet(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); ui.sheet=false;
+  $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); ui.sheet=null;
 }
 function toast(m){
-  var t=$('toast'); t.textContent=m; t.classList.add('on');
-  clearTimeout(toast.t); toast.t=setTimeout(function(){t.classList.remove('on');},2400);
+  var el=$('toast'); el.textContent=m; el.classList.add('on');
+  clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove('on');},2400);
 }
+function press(group,btn){[].forEach.call(group.children,function(x){x.setAttribute('aria-pressed',String(x===btn));});}
 
 function addSheet(personId){
   var p = personId ? find(personId) : null;
   var recent = S.people.slice(0,6);
-  openSheet(
-    '<h2>'+(p?'New entry for '+esc(p.name):'Add debt')+'</h2>'+
+  var pre = (!p && ui.cur) ? ui.cur : S.currency;
+  var opts = [pre,S.currency].concat(usedCurs(),COMMON).filter(function(c,i,a){return a.indexOf(c)===i;}).slice(0,7);
+  openSheet('add',
+    '<h2>'+esc(p?t('newFor',{n:p.name}):t('add'))+'</h2>'+
     (p?'':
-      '<label class="field"><span>Who</span><div class="inline">'+
-      '<input id="fName" type="text" autocomplete="off" autocapitalize="words" placeholder="Name" maxlength="80">'+
-      (A?'<button class="btn" id="pick" type="button">Contacts</button>':'')+'</div></label>'+
+      '<label class="field"><span>'+esc(t('who'))+'</span><div class="inline">'+
+      '<input id="fName" type="text" autocomplete="off" autocapitalize="words" placeholder="'+esc(t('name'))+'" maxlength="80">'+
+      (A?'<button class="btn" id="pick" type="button">'+esc(t('contacts'))+'</button>':'')+'</div></label>'+
       (recent.length?'<div class="chips">'+recent.map(function(r){return '<button type="button" data-n="'+esc(r.name)+'">'+esc(r.name)+'</button>';}).join('')+'</div>':''))+
-    '<div class="dir" id="fDir"><button type="button" data-d="1" aria-pressed="true">They owe me</button>'+
-      '<button type="button" data-d="-1" aria-pressed="false">I owe them</button></div>'+
-    '<label class="field"><span>Amount ('+esc(S.currency)+')</span><input id="fAmt" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>'+
-    '<label class="field"><span>Note (optional)</span><input id="fNote" type="text" autocomplete="off" placeholder="Lunch, taxi, rent…" maxlength="120"></label>'+
+    '<div class="dir" id="fDir"><button type="button" data-d="1" aria-pressed="true">'+esc(t('theyOwe'))+'</button>'+
+      '<button type="button" data-d="-1" aria-pressed="false">'+esc(t('iOwe'))+'</button></div>'+
+    '<label class="field"><span>'+esc(t('amount'))+'</span><input id="fAmt" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>'+
+    '<div class="field"><span>'+esc(t('currency'))+'</span></div>'+
+    '<div class="chips" id="fCur">'+opts.map(function(c){return '<button type="button" data-fc="'+esc(c)+'" aria-pressed="'+(c===pre)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
+    '<label class="field"><span>'+esc(t('note'))+'</span><input id="fNote" type="text" autocomplete="off" placeholder="'+esc(t('notePh'))+'" maxlength="120"></label>'+
     '<div class="err" id="fErr"></div>'+
-    '<button class="btn primary" id="fSave" style="width:100%" data-p="'+esc(personId||'')+'">Save</button>');
+    '<button class="btn primary" id="fSave" style="width:100%" data-p="'+esc(personId||'')+'">'+esc(t('save'))+'</button>');
 }
 function saveEntry(){
   var pid = $('fSave').dataset.p, p = pid ? find(pid) : null, name = '';
   if(!p){
     name = $('fName').value.trim();
-    if(!name){ $('fErr').textContent='Add a name or pick a contact.'; return; }
+    if(!name){ $('fErr').textContent=t('errName'); return; }
   }
   var amt = parseAmount($('fAmt').value);
-  if(!amt){ $('fErr').textContent='Enter an amount above zero, like 25 or 12.50.'; return; }
+  if(!amt){ $('fErr').textContent=t('errAmt'); return; }
   if(!p){
     p = byName(name);
     if(!p){ p={id:uid(),name:name,entries:[]}; S.people.push(p); }
   }
   var dir = $('fDir').querySelector('[aria-pressed="true"]').dataset.d==='1'?1:-1;
-  p.entries.push({id:uid(),amount:dir*amt,note:$('fNote').value.trim(),date:Date.now()});
+  var cb = $('fCur').querySelector('[aria-pressed="true"]'), cu = cb ? cb.dataset.fc : S.currency;
+  p.entries.push({id:uid(),amount:dir*amt,cur:cu,note:$('fNote').value.trim(),date:Date.now()});
+  ui.cur = cu;
   persist(); closeSheet(); show();
 }
 function confirmSheet(title,text,label,fn){
-  openSheet('<h2>'+esc(title)+'</h2><p class="note">'+esc(text)+'</p><div class="stack">'+
-    '<button class="btn danger" id="cYes">'+esc(label)+'</button><button class="btn" id="cNo">Cancel</button></div>');
+  openSheet('confirm','<h2>'+esc(title)+'</h2><p class="note">'+esc(text)+'</p><div class="stack">'+
+    '<button class="btn danger" id="cYes">'+esc(label)+'</button><button class="btn" id="cNo">'+esc(t('cancel'))+'</button></div>');
   $('cYes').onclick=function(){closeSheet();fn();};
   $('cNo').onclick=closeSheet;
 }
+function autoState(){
+  try{ if(A && A.getAutoBackup) return JSON.parse(A.getAutoBackup()); }catch(e){}
+  return null;
+}
 function menuSheet(){
-  openSheet('<h2>Settings</h2><div class="menu">'+
-    '<button id="mCur">Currency<small>'+esc(S.currency)+'</small></button>'+
-    (A?'<button id="mExp">Back up to Google Drive<small>Saves a file. Choose Drive in the picker.</small></button>'+
-       '<button id="mImp">Restore from backup<small>Replaces what is on this phone.</small></button>'+
-       '<button id="mKeep">Send summary to Google Keep<small>Creates a note with everyone’s balance.</small></button>':'')+
+  var a = autoState();
+  function seg(attr,cur,items){return '<div class="seg">'+items.map(function(i){
+    return '<button data-'+attr+'="'+i[0]+'" aria-pressed="'+(i[0]===cur)+'">'+esc(i[1])+'</button>';}).join('')+'</div>';}
+  openSheet('menu','<h2>'+esc(t('settings'))+'</h2><div class="menu">'+
+    '<div class="opt"><span>'+esc(t('language'))+'</span>'+seg('lang',lang(),[['en','English'],['tr','Türkçe']])+'</div>'+
+    '<div class="opt"><span>'+esc(t('theme'))+'</span>'+seg('th',S.theme,[['system',t('thSys')],['light',t('thLight')],['dark',t('thDark')]])+'</div>'+
+    '<button id="mCur">'+esc(t('defCur'))+'<small>'+esc(S.currency)+'</small></button>'+
+    (a?'<button id="mAuto">'+esc(t('auto'))+'<small>'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+'</small></button>':'')+
+    (A?'<button id="mExp">'+esc(t('exp'))+'<small>'+esc(t('expS'))+'</small></button>'+
+       '<button id="mImp">'+esc(t('imp'))+'<small>'+esc(t('impS'))+'</small></button>'+
+       '<button id="mKeep">'+esc(t('keep'))+'<small>'+esc(t('keepS'))+'</small></button>':'')+
     '</div>');
 }
+function autoSheet(){
+  var a = autoState(); if(!a) return;
+  var status = !a.last ? t('autoNever') : a.ok ? t('autoLast',{d:stamp(a.last)}) : t('autoFailed',{d:stamp(a.last)});
+  openSheet('auto','<h2>'+esc(t('auto'))+'</h2>'+
+    '<div class="status">'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+' · '+esc(status)+'</div>'+
+    '<div class="field"><span>'+esc(t('autoFile'))+'</span><div class="inline">'+
+      '<input type="text" readonly value="'+esc(a.file||t('autoNoFile'))+'">'+
+      '<button class="btn" id="aFile" type="button">'+esc(a.file?t('autoChange'):t('autoChoose'))+'</button></div></div>'+
+    '<label class="field"><span>'+esc(t('autoTime'))+'</span><input id="aTime" type="time" value="'+pad(a.hour)+':'+pad(a.minute)+'"></label>'+
+    '<p class="note">'+esc(t('autoNote'))+'</p>'+
+    '<div class="stack">'+
+      '<button class="btn '+(a.enabled?'':'primary')+'" id="aToggle" data-on="'+(a.enabled?'1':'0')+'" data-file="'+(a.file?'1':'0')+'">'+esc(a.enabled?t('autoTurnOff'):t('autoTurnOn'))+'</button>'+
+      (a.file?'<button class="btn" id="aNow">'+esc(t('autoNow'))+'</button>':'')+
+    '</div>');
+  $('aTime').onchange=function(){ if($('aToggle').dataset.on==='1'){ var hm=readTime(); A.setAutoBackup(true,hm[0],hm[1]); autoSheet(); } };
+}
+function readTime(){var m=/^(\d{1,2}):(\d{2})/.exec($('aTime').value||''); return m?[Math.min(23,+m[1]),Math.min(59,+m[2])]:[21,0];}
 function currencySheet(){
-  openSheet('<h2>Currency</h2><label class="field"><span>Symbol or code</span>'+
+  openSheet('cur','<h2>'+esc(t('defCur'))+'</h2><label class="field"><span>'+esc(t('curHint'))+'</span>'+
     '<input id="cur" type="text" maxlength="6" autocomplete="off" value="'+esc(S.currency)+'"></label>'+
-    '<div class="chips">'+['zł','€','$','£'].map(function(c){return '<button type="button" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>'+
-    '<button class="btn primary" id="curSave" style="width:100%">Save</button>');
+    '<div class="chips">'+COMMON.map(function(c){return '<button type="button" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>'+
+    '<button class="btn primary" id="curSave" style="width:100%">'+esc(t('save'))+'</button>');
+}
+function personText(p){
+  var out=[p.name], cs=pcurs(p), any=false;
+  cs.forEach(function(c){ var b=bal(p,c); if(b){ any=true; out.push(t(b>0?'shOwesMe':'shIOwe',{n:p.name,a:money(b,c)})); } });
+  if(!any) out.push(t('shSettled',{n:p.name}));
+  var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,15);
+  if(es.length){ out.push('',t('shHistory')+':');
+    es.forEach(function(e){ out.push(day(e.date)+' · '+(e.note||(e.amount>0?t('entIn'):t('entOut')))+' · '+signed(e.amount,e.cur)); }); }
+  out.push('','Tally');
+  return out.join('\n');
 }
 function summaryText(){
-  var rows=S.people.map(function(p){return {n:p.name,b:bal(p)};}).filter(function(r){return r.b!==0;})
-    .sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b);});
-  var tin=0,tout=0; rows.forEach(function(r){if(r.b>0)tin+=r.b;else tout-=r.b;});
-  var L=['Owed to you: '+money(tin),'You owe: '+money(tout),'Net: '+signed(tin-tout),''];
-  rows.forEach(function(r){L.push(r.b>0? r.n+' owes you '+money(r.b) : 'You owe '+r.n+' '+money(r.b));});
-  if(!rows.length) L.push('Everything is settled.');
-  return L.join('\n');
+  var out=[];
+  usedCurs().forEach(function(cu){
+    var rows=S.people.map(function(p){return {n:p.name,b:bal(p,cu)};}).filter(function(r){return r.b!==0;})
+      .sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b);});
+    if(!rows.length) return;
+    var tin=0,tout=0; rows.forEach(function(r){if(r.b>0)tin+=r.b;else tout-=r.b;});
+    if(out.length) out.push('');
+    out.push(t('owed')+': '+money(tin,cu), t('owe')+': '+money(tout,cu), 'Net: '+signed(tin-tout,cu), '');
+    rows.forEach(function(r){out.push(t(r.b>0?'sOwesYou':'sYouOwe',{n:r.n,a:money(r.b,cu)}));});
+  });
+  if(!out.length) out.push(t('sAllSettled'));
+  return out.join('\n');
 }
 
 /* ---------- events ---------- */
 $('fab').onclick=function(){addSheet(null);};
 $('menuBtn').onclick=menuSheet;
 $('scrim').onclick=closeSheet;
+$('curs').onclick=function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  if(b.id==='convBtn'){
+    if(!S.conv && !haveRates()){ toast(t('noRates')); refreshRates(); return; }
+    S.conv=!S.conv; persist();
+  } else ui.cur=b.dataset.cur;
+  renderHome();
+};
 $('filter').onclick=function(e){var b=e.target.closest('button');if(b){ui.filter=b.dataset.f;renderHome();}};
 $('sortBtn').onclick=function(){ui.desc=!ui.desc;renderHome();};
-$('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.dataset.id;show();}};
+$('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.dataset.id;show();window.scrollTo(0,0);}};
 
 $('detail').onclick=function(e){
-  var t=e.target, p=find(ui.person); if(!p) return;
-  if(t.closest('#backBtn')){ ui.person=null; show(); }
-  else if(t.closest('#addHere')) addSheet(p.id);
-  else if(t.closest('#settle')){
-    var b=bal(p);
-    confirmSheet('Settle up with '+p.name+'?', (b>0?p.name+' paid you back ':'You paid back ')+money(b)+'. The balance goes to zero and the history stays.','Mark as settled',function(){
-      p.entries.push({id:uid(),amount:-b,note:'Settled up',date:Date.now()}); persist(); show();
+  var el=e.target, p=find(ui.person); if(!p) return;
+  if(el.closest('#backBtn')){ ui.person=null; show(); }
+  else if(el.closest('#shareBtn')){ try{A.shareText('Tally – '+p.name, personText(p));}catch(x){} }
+  else if(el.closest('#addHere')) addSheet(p.id);
+  else if(el.closest('#settle')){
+    confirmSheet(t('settleQ',{n:p.name}), t('settleT'), t('settleY'), function(){
+      pcurs(p).forEach(function(c){ var b=bal(p,c); if(b!==0) p.entries.push({id:uid(),amount:-b,cur:c,note:t('settledNote'),date:Date.now()}); });
+      persist(); show();
     });
   }
-  else if(t.closest('#removePerson')){
-    confirmSheet('Remove '+p.name+'?','This deletes their balance and history.','Remove',function(){
+  else if(el.closest('#removePerson')){
+    confirmSheet(t('rmQ',{n:p.name}), t('rmT'), t('rmY'), function(){
       S.people=S.people.filter(function(x){return x.id!==p.id;}); ui.person=null; persist(); show();
     });
   }
-  else if(t.closest('.entry')){
-    var id=t.closest('.entry').dataset.e;
-    confirmSheet('Delete this entry?','The balance will be recalculated.','Delete entry',function(){
+  else if(el.closest('.entry')){
+    var id=el.closest('.entry').dataset.e;
+    confirmSheet(t('delQ'), t('delT'), t('delY'), function(){
       p.entries=p.entries.filter(function(x){return x.id!==id;}); persist(); show();
     });
   }
 };
 
 $('sheet').onclick=function(e){
-  var t=e.target, b=t.closest('button'); if(!b) return;
+  var b=e.target.closest('button'); if(!b) return;
   if(b.id==='fSave') saveEntry();
   else if(b.id==='pick'){ try{A.pickContact();}catch(x){} }
   else if(b.dataset.n!==undefined){ $('fName').value=b.dataset.n; $('fAmt').focus(); }
-  else if(b.dataset.d){ [].forEach.call($('fDir').children,function(x){x.setAttribute('aria-pressed',String(x===b));}); }
+  else if(b.dataset.d){ press($('fDir'),b); }
+  else if(b.dataset.fc!==undefined){ press($('fCur'),b); }
+  else if(b.dataset.lang){ S.lang=b.dataset.lang; persist(); applyTheme(); show(); menuSheet(); }
+  else if(b.dataset.th){ S.theme=b.dataset.th; persist(); applyTheme(); menuSheet(); }
   else if(b.id==='mCur') currencySheet();
   else if(b.dataset.c){ $('cur').value=b.dataset.c; }
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
+  else if(b.id==='mAuto') autoSheet();
+  else if(b.id==='aFile'){ A.chooseAutoBackupFile('tally-auto-backup.json'); }
+  else if(b.id==='aToggle'){
+    if(b.dataset.on!=='1' && b.dataset.file!=='1'){ toast(t('autoNeedFile')); return; }
+    var hm=readTime(); A.setAutoBackup(b.dataset.on!=='1',hm[0],hm[1]); autoSheet();
+  }
+  else if(b.id==='aNow'){ A.backupNow(); }
   else if(b.id==='mExp'){ closeSheet(); A.exportBackup(JSON.stringify(S,null,1),'tally-backup-'+new Date().toISOString().slice(0,10)+'.json'); }
   else if(b.id==='mImp'){ closeSheet(); A.importBackup(); }
   else if(b.id==='mKeep'){ closeSheet(); A.shareToKeep('Tally – '+day(Date.now()), summaryText()); }
 };
-$('sheet').addEventListener('keydown',function(e){ if(e.key==='Enter' && $('fSave')){ e.preventDefault(); saveEntry(); } });
+$('sheet').addEventListener('keydown',function(e){ if(e.key==='Enter' && $('fSave') && ui.sheet==='add'){ e.preventDefault(); saveEntry(); } });
 
 /* ---------- native ---------- */
 window.onBack=function(){
-  if(ui.sheet){ closeSheet(); return true; }
+  if(ui.sheet){ if(ui.sheet==='auto'||ui.sheet==='cur') menuSheet(); else closeSheet(); return true; }
   if(ui.person){ ui.person=null; show(); return true; }
   return false;
 };
 window.onNative=function(ev,payload){
-  if(ev==='toast') toast(payload);
+  if(ev==='toast'){ var k='n_'+payload; toast(L.en[k]?t(k):payload); if(ui.sheet==='auto') autoSheet(); }
+  else if(ev==='auto'){ if(ui.sheet==='auto') autoSheet(); }
+  else if(ev==='rates'){ if(payload && setRates(payload) && !ui.person) renderHome(); }
   else if(ev==='contact'){ var f=$('fName'); if(f){ f.value=payload; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
   else if(ev==='imported'){
     var d=null; try{ d=JSON.parse(payload); }catch(x){}
-    if(!valid(d)){ toast('That file is not a Tally backup'); return; }
-    confirmSheet('Restore this backup?','It has '+d.people.length+' people and replaces everything on this phone.','Restore',function(){
-      S=clean(d); ui.person=null; persist(); show(); toast('Backup restored');
+    if(!valid(d)){ toast(t('notBackup')); return; }
+    confirmSheet(t('restoreQ'), t('restoreT',{n:d.people.length}), t('restoreY'), function(){
+      S=clean(d); ui.person=null; ui.cur=null; persist(); applyTheme(); show(); toast(t('restored'));
     });
   }
 };
 
-load(); show();
+try{ if(A && A.getTheme) SYS = JSON.parse(A.getTheme()); else SYS.night = !!(window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches); }catch(e){}
+load();
+try{ if(A && A.getRates) setRates(A.getRates()); }catch(e){}
+if(!haveRates() || Date.now()-(RATES.time||0) > 12*3600*1000) refreshRates();
+applyTheme(); show();
 })();
 </script>
 </body>

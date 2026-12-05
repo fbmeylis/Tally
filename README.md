@@ -20,6 +20,17 @@ Open this folder in Android Studio and press Run, or run
 `./gradlew assembleRelease`. The APK lands in
 `app/build/outputs/apk/release/app-release.apk`.
 
+## Features
+
+- Each debt has its own currency (euro, dollar, TMT, zloty, Turkish lira, or any
+  code you type). "All converted" shows everything in the currency you pick,
+  using daily rates from ExchangeRate-API.
+- Daily automatic backup at a time you choose, to a file you pick once
+  (choose Google Drive in the picker).
+- Share one person's balance and history through any app.
+- Follows the phone's colours on Android 12+, with light and dark mode.
+- English and Turkish.
+
 ## Where your data lives
 
 - On the phone, in the app's private storage.
@@ -34,8 +45,8 @@ Open this folder in Android Studio and press Run, or run
 
 ## Notes
 
-- Contacts are chosen through Android's own contact picker, so the app asks
-  for no permissions at all.
+- Contacts are chosen through Android's own contact picker, so the app never reads
+  your address book. It uses the internet only to download exchange rates.
 - `app/tally.keystore` signs every build with the same key, which lets a new
   build install over the old one without losing data. Its password is in
   `app/build.gradle`; replace both if you ever publish the app.

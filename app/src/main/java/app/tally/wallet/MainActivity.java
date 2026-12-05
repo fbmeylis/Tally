@@ -3,9 +3,16 @@ package app.tally.wallet;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.view.View;
+import android.view.Window;
 import android.provider.ContactsContract;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -19,6 +26,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -32,7 +41,8 @@ public class MainActivity extends Activity {
     private static final int REQ_CONTACT = 1;
     private static final int REQ_EXPORT = 2;
     private static final int REQ_IMPORT = 3;
-    private static final String DATA_FILE = "wallet.json";
+    private static final int REQ_AUTOFILE = 4;
+    private static final String DATA_FILE = Backup.DATA_FILE;
     private static final String KEEP = "com.google.android.keep";
 
     private WebView web;
@@ -50,6 +60,29 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("file:///android_asset/index.html");
+
+        // Keep the daily alarm alive, and catch up if a day was missed.
+        Backup.schedule(this);
+        SharedPreferences sp = Backup.prefs(this);
+        if (sp.getBoolean("enabled", false)
+                && System.currentTimeMillis() - sp.getLong("last", 0) > 24L * 60 * 60 * 1000) {
+            new Thread(() -> Backup.run(getApplicationContext())).start();
+        }
+    }
+
+    private static String hex(int color) {
+        return String.format("#%06X", 0xFFFFFF & color);
+    }
+
+    private String displayName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri,
+                new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && c.getString(0) != null) {
+                return c.getString(0);
+            }
+        } catch (Exception ignored) {
+        }
+        return "tally-auto-backup.json";
     }
 
     @Override
@@ -124,7 +157,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pickContact() {
             Intent i = new Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI);
-            launch(i, REQ_CONTACT, "No contacts app found");
+            launch(i, REQ_CONTACT, "no_contacts_app");
         }
 
         @JavascriptInterface
@@ -134,7 +167,7 @@ public class MainActivity extends Activity {
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("application/json");
             i.putExtra(Intent.EXTRA_TITLE, fileName);
-            launch(i, REQ_EXPORT, "No file picker found");
+            launch(i, REQ_EXPORT, "no_picker");
         }
 
         @JavascriptInterface
@@ -142,7 +175,148 @@ public class MainActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
-            launch(i, REQ_IMPORT, "No file picker found");
+            launch(i, REQ_IMPORT, "no_picker");
+        }
+
+        /** Phone colours (Android 12+) and whether the system is in dark mode. */
+        @JavascriptInterface
+        public String getTheme() {
+            try {
+                JSONObject o = new JSONObject();
+                int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+                o.put("night", mode == Configuration.UI_MODE_NIGHT_YES);
+                if (Build.VERSION.SDK_INT >= 31) {
+                    JSONObject d = new JSONObject();
+                    d.put("a100", hex(getColor(android.R.color.system_accent1_100)));
+                    d.put("a200", hex(getColor(android.R.color.system_accent1_200)));
+                    d.put("a600", hex(getColor(android.R.color.system_accent1_600)));
+                    d.put("a700", hex(getColor(android.R.color.system_accent1_700)));
+                    d.put("a800", hex(getColor(android.R.color.system_accent1_800)));
+                    d.put("a900", hex(getColor(android.R.color.system_accent1_900)));
+                    d.put("n10", hex(getColor(android.R.color.system_neutral1_10)));
+                    d.put("n50", hex(getColor(android.R.color.system_neutral1_50)));
+                    d.put("n100", hex(getColor(android.R.color.system_neutral1_100)));
+                    d.put("n700", hex(getColor(android.R.color.system_neutral1_700)));
+                    d.put("n800", hex(getColor(android.R.color.system_neutral1_800)));
+                    d.put("n900", hex(getColor(android.R.color.system_neutral1_900)));
+                    o.put("dyn", d);
+                }
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        /** Matches the status and navigation bars to the page background. */
+        @JavascriptInterface
+        public void setBars(final String background, final boolean lightBackground) {
+            runOnUiThread(() -> {
+                try {
+                    int color = Color.parseColor(background);
+                    Window w = getWindow();
+                    w.setStatusBarColor(color);
+                    w.setNavigationBarColor(color);
+                    web.setBackgroundColor(color);
+                    View decor = w.getDecorView();
+                    int flags = decor.getSystemUiVisibility();
+                    int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    decor.setSystemUiVisibility(lightBackground ? (flags | light) : (flags & ~light));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getAutoBackup() {
+            try {
+                SharedPreferences sp = Backup.prefs(MainActivity.this);
+                JSONObject o = new JSONObject();
+                o.put("enabled", sp.getBoolean("enabled", false));
+                o.put("hour", sp.getInt("hour", 21));
+                o.put("minute", sp.getInt("minute", 0));
+                o.put("file", sp.getString("uri", null) == null ? "" : sp.getString("name", ""));
+                o.put("last", sp.getLong("last", 0));
+                o.put("ok", sp.getBoolean("ok", false));
+                return o.toString();
+            } catch (Exception e) {
+                return "null";
+            }
+        }
+
+        @JavascriptInterface
+        public void setAutoBackup(boolean enabled, int hour, int minute) {
+            Backup.prefs(MainActivity.this).edit()
+                    .putBoolean("enabled", enabled)
+                    .putInt("hour", Math.max(0, Math.min(23, hour)))
+                    .putInt("minute", Math.max(0, Math.min(59, minute)))
+                    .commit();
+            Backup.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void chooseAutoBackupFile(String fileName) {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/json");
+            i.putExtra(Intent.EXTRA_TITLE, fileName);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            launch(i, REQ_AUTOFILE, "no_picker");
+        }
+
+        @JavascriptInterface
+        public void backupNow() {
+            new Thread(() -> emit("toast",
+                    Backup.run(getApplicationContext()) ? "backup_saved" : "backup_failed")).start();
+        }
+
+        /** Last downloaded exchange rates, or "" if there are none yet. */
+        @JavascriptInterface
+        public String getRates() {
+            return Backup.prefs(MainActivity.this).getString("rates", "");
+        }
+
+        /** Downloads today's public exchange rates. Nothing about the wallet is sent. */
+        @JavascriptInterface
+        public void refreshRates() {
+            new Thread(() -> {
+                HttpURLConnection c = null;
+                try {
+                    c = (HttpURLConnection) new URL("https://open.er-api.com/v6/latest/USD").openConnection();
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(8000);
+                    String body;
+                    try (InputStream in = c.getInputStream()) {
+                        body = new String(readAll(in), StandardCharsets.UTF_8);
+                    }
+                    JSONObject out = new JSONObject();
+                    out.put("rates", new JSONObject(body).getJSONObject("rates"));
+                    out.put("time", System.currentTimeMillis());
+                    Backup.prefs(MainActivity.this).edit().putString("rates", out.toString()).apply();
+                    emit("rates", out.toString());
+                } catch (Exception ignored) {
+                } finally {
+                    if (c != null) {
+                        c.disconnect();
+                    }
+                }
+            }).start();
+        }
+
+        /** Opens the system share sheet with plain text (WhatsApp, SMS, email and so on). */
+        @JavascriptInterface
+        public void shareText(final String title, final String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_SUBJECT, title);
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, title));
+                } catch (Exception e) {
+                    emit("toast", "nothing_to_share");
+                }
+            });
         }
 
         @JavascriptInterface
@@ -161,7 +335,7 @@ public class MainActivity extends Activity {
                     try {
                         startActivity(Intent.createChooser(i, "Send summary"));
                     } catch (Exception e) {
-                        emit("toast", "Nothing can receive the summary");
+                        emit("toast", "nothing_to_share");
                     }
                 }
             });
@@ -188,13 +362,13 @@ public class MainActivity extends Activity {
                 if (name != null && !name.trim().isEmpty()) {
                     emit("contact", name.trim());
                 } else {
-                    emit("toast", "That contact has no name");
+                    emit("toast", "no_name");
                 }
             } else if (requestCode == REQ_EXPORT) {
                 String json = pendingExport;
                 pendingExport = null;
                 if (json == null) {
-                    emit("toast", "Backup failed, try again");
+                    emit("toast", "backup_failed");
                     return;
                 }
                 try (OutputStream out = getContentResolver().openOutputStream(uri)) {
@@ -203,7 +377,23 @@ public class MainActivity extends Activity {
                     }
                     out.write(json.getBytes(StandardCharsets.UTF_8));
                 }
-                emit("toast", "Backup saved");
+                emit("toast", "backup_saved");
+            } else if (requestCode == REQ_AUTOFILE) {
+                final Uri chosen = uri;
+                try {
+                    getContentResolver().takePersistableUriPermission(chosen,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception both) {
+                    getContentResolver().takePersistableUriPermission(chosen,
+                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                }
+                Backup.prefs(this).edit()
+                        .putString("uri", chosen.toString())
+                        .putString("name", displayName(chosen))
+                        .commit();
+                Backup.schedule(this);
+                new Thread(() -> emit("toast",
+                        Backup.run(getApplicationContext()) ? "backup_saved" : "backup_failed")).start();
             } else if (requestCode == REQ_IMPORT) {
                 try (InputStream in = getContentResolver().openInputStream(uri)) {
                     if (in == null) {
@@ -213,7 +403,7 @@ public class MainActivity extends Activity {
                 }
             }
         } catch (Exception e) {
-            emit("toast", "That didn't work, try again");
+            emit("toast", "failed");
         }
     }
 }
