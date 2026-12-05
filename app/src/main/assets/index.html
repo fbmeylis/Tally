@@ -65,6 +65,9 @@ input{-webkit-user-select:text;user-select:text}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg button{padding:7px 12px;border-radius:9px;font-size:14px;color:var(--muted);flex:1;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:550}
+.tabs{margin:6px 0 4px}
+.tabs button{padding:9px 12px;font-weight:550}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--on-soft);font-size:12px;font-weight:600;margin-bottom:10px}
 .sort{font-size:14px;color:var(--accent);font-weight:550;padding:8px 0 8px 8px;white-space:nowrap}
 
 .list{list-style:none;margin:0;padding:0}
@@ -142,6 +145,7 @@ input{-webkit-user-select:text;user-select:text}
     <div class="brand">Hasap</div>
     <button class="icon" id="menuBtn" aria-label="Menu">&#8943;</button>
   </div>
+  <div class="seg tabs" id="tabs"><button data-tab="main"></button><button data-tab="fam"></button></div>
   <div class="curs" id="curs" hidden></div>
   <section class="hero">
     <div class="label" id="netLabel"></div>
@@ -178,10 +182,10 @@ input{-webkit-user-select:text;user-select:text}
 var A = window.Android || null;
 var KEY = 'tally-data';
 var COMMON = ['€','$','TMT','zł','₺'];
-var S = {currency:'zł', lang:null, theme:'system', conv:false, people:[]};
+var S = {currency:'zł', lang:null, theme:'system', conv:false, tmt:null, people:[]};
 var RATES = null;   /* {rates:{USD:1,PLN:..}, time:ms} */
 var CODES = {'zł':'PLN','€':'EUR','$':'USD','₺':'TRY','TL':'TRY','£':'GBP','¥':'JPY','₽':'RUB','₴':'UAH','₹':'INR','₼':'AZN'};
-var ui = {filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
+var ui = {tab:'main', filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
 var SYS = {night:false, dyn:null};
 var $ = function(id){return document.getElementById(id);};
 
@@ -218,6 +222,9 @@ en:{
  n_no_contacts_app:'No contacts app found', n_no_picker:'No file picker found', n_no_name:'That contact has no name',
  n_nothing_to_share:'Nothing can receive the summary',
  sOwesYou:'{n} owes you {a}', sYouOwe:'You owe {n} {a}', sAllSettled:'Everything is settled.',
+ tabMain:'People', tabFam:'Family', toFam:'Move to Family', toMain:'Move out of Family', movedFam:'Moved to Family', movedMain:'Moved to People',
+ emptyFam:'Nobody in Family yet. Open a person and tap “Move to Family”, or add a debt from this tab.',
+ tmtRate:'TMT rate', tmtAuto:'Automatic (official rate)', tmtHint:'How many TMT for 1 US dollar. Leave empty to use the automatic rate.',
  allCur:'All converted', rateNote:'All currencies converted at rates from {d}. Rates by ExchangeRate-API.',
  noRate:'Not included, no rate: {c}', noRates:'Exchange rates aren’t loaded yet. Connect to the internet and try again.',
  share:'Share', shOwesMe:'{n} owes me {a}', shIOwe:'I owe {n} {a}', shSettled:'All settled with {n}', shHistory:'History'
@@ -253,6 +260,9 @@ tr:{
  n_no_contacts_app:'Rehber uygulaması bulunamadı', n_no_picker:'Dosya seçici bulunamadı', n_no_name:'Bu kişinin adı yok',
  n_nothing_to_share:'Özeti alabilecek uygulama yok',
  sOwesYou:'{n} sana {a} borçlu', sYouOwe:'{n} kişisine {a} borçlusun', sAllSettled:'Tüm hesaplar kapalı.',
+ tabMain:'Kişiler', tabFam:'Aile', toFam:'Aileye taşı', toMain:'Aileden çıkar', movedFam:'Aileye taşındı', movedMain:'Kişilere taşındı',
+ emptyFam:'Ailede henüz kimse yok. Bir kişiyi açıp “Aileye taşı”ya dokun ya da bu sekmeden borç ekle.',
+ tmtRate:'TMT kuru', tmtAuto:'Otomatik (resmi kur)', tmtHint:'1 ABD doları kaç TMT eder. Otomatik kur için boş bırak.',
  allCur:'Hepsi çevrilmiş', rateNote:'Tüm para birimleri {d} tarihli kurlarla çevrildi. Kurlar: ExchangeRate-API.',
  noRate:'Dahil değil, kur yok: {c}', noRates:'Döviz kurları henüz yüklenmedi. İnternete bağlanıp tekrar dene.',
  share:'Paylaş', shOwesMe:'{n} bana {a} borçlu', shIOwe:'{n} kişisine {a} borçluyum', shSettled:'{n} ile hesap kapalı', shHistory:'Geçmiş'
@@ -274,7 +284,8 @@ function clean(d){
   var def = cur1(d.currency,'zł');
   return {currency:def, lang:d.lang==='tr'||d.lang==='en'?d.lang:null,
     theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv,
-    people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80),
+    tmt: typeof d.tmt==='number' && d.tmt>0 && isFinite(d.tmt) ? d.tmt : null,
+    people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam,
       entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def),
         note:typeof e.note==='string'?e.note.slice(0,120):'', date:typeof e.date==='number'?e.date:Date.now()};})};})};
 }
@@ -298,7 +309,8 @@ function byName(n){n=n.trim().toLowerCase();for(var i=0;i<S.people.length;i++)if
 
 /* ---------- exchange rates ---------- */
 function code(c){ if(CODES[c]) return CODES[c]; var u=String(c).toUpperCase(); return /^[A-Z]{3}$/.test(u)?u:null; }
-function rate(c){ var k=code(c); return RATES && RATES.rates && k && RATES.rates[k]>0 ? RATES.rates[k] : 0; }
+function rate(c){ var k=code(c); if(k==='TMT' && S.tmt>0 && haveRates()) return S.tmt;   /* rates are per 1 USD */
+  return RATES && RATES.rates && k && RATES.rates[k]>0 ? RATES.rates[k] : 0; }
 function haveRates(){ return !!(RATES && RATES.rates && RATES.rates.USD); }
 function setRates(raw){ try{ var d=JSON.parse(raw); if(d && d.rates && d.rates.USD){ RATES=d; return true; } }catch(e){} return false; }
 function refreshRates(){
@@ -371,9 +383,11 @@ function renderHome(){
   $('curs').innerHTML = (showConv?'<button class="pill" id="convBtn" aria-pressed="'+conv+'">≈ '+esc(t('allCur'))+'</button>':'')+
     curs.map(function(c){return '<button class="pill" data-cur="'+esc(c)+'" aria-pressed="'+(c===cu)+'">'+esc(c)+'</button>';}).join('');
 
+  var pool = S.people.filter(function(p){return !!p.fam === (ui.tab==='fam');});
+  [].forEach.call($('tabs').children,function(b){b.textContent=t(b.dataset.tab==='fam'?'tabFam':'tabMain');b.setAttribute('aria-pressed',String(b.dataset.tab===ui.tab));});
   var rows = conv
-    ? S.people.map(function(p){return {p:p,b:convBal(p,cu,missing)};})
-    : S.people.filter(function(p){return !p.entries.length || pcurs(p).indexOf(cu)>=0;}).map(function(p){return {p:p,b:bal(p,cu)};});
+    ? pool.map(function(p){return {p:p,b:convBal(p,cu,missing)};})
+    : pool.filter(function(p){return !p.entries.length || pcurs(p).indexOf(cu)>=0;}).map(function(p){return {p:p,b:bal(p,cu)};});
   var rn = $('rateNote'); rn.hidden = !conv;
   if(conv) rn.textContent = t('rateNote',{d:day(RATES.time||Date.now())}) + (missing.length?' '+t('noRate',{c:missing.join(', ')}):'');
   var tin=0,tout=0;
@@ -413,7 +427,7 @@ function renderHome(){
 
   var e = $('empty');
   e.hidden = shown.length>0;
-  if(!shown.length) e.textContent = !S.people.length ? t('empty0') : ui.filter==='out' ? t('emptyOut') : t('emptyIn');
+  if(!shown.length) e.textContent = !pool.length ? t(ui.tab==='fam'?'emptyFam':'empty0') : ui.filter==='out' ? t('emptyOut') : t('emptyIn');
 }
 
 /* ---------- person ---------- */
@@ -426,7 +440,7 @@ function renderDetail(){
   $('detail').innerHTML =
     '<div class="top"><button class="back" id="backBtn">‹ '+esc(t('back'))+'</button>'+
       (A&&A.shareText?'<button class="back" id="shareBtn" style="padding-right:0">'+esc(t('share'))+' ↗</button>':'')+'</div>'+
-    '<div class="dname">'+esc(p.name)+'</div>'+
+    '<div class="dname">'+esc(p.name)+'</div>'+(p.fam?'<div class="tag">'+esc(t('tabFam'))+'</div>':'')+
     cs.map(function(c){ var b=bal(p,c);
       return '<div class="label">'+esc(b>0?t('owesYou'):b<0?t('youOwe'):t('allSettled'))+'</div>'+
              '<div class="dbal num '+cls(b)+(cs.length>1?' small':'')+'">'+esc(money(b,c))+'</div>';}).join('')+
@@ -438,7 +452,8 @@ function renderDetail(){
       return '<button class="entry" data-e="'+esc(e.id)+'"><span class="who"><span class="name">'+esc(tx)+
         '</span><span class="sub">'+esc(day(e.date))+'</span></span><span class="amt num '+cls(e.amount)+'">'+esc(signed(e.amount,e.cur))+'</span></button>';
     }).join(''):'<div class="empty">'+esc(t('noEntries'))+'</div>')+
-    '<button class="link" id="removePerson">'+esc(t('remove',{n:p.name}))+'</button>';
+    '<button class="link" id="famBtn" style="display:block">'+esc(t(p.fam?'toMain':'toFam'))+'</button>'+
+    '<button class="link" id="removePerson" style="padding-top:0">'+esc(t('remove',{n:p.name}))+'</button>';
 }
 
 function show(){
@@ -493,12 +508,13 @@ function saveEntry(){
   if(!amt){ $('fErr').textContent=t('errAmt'); return; }
   if(!p){
     p = byName(name);
-    if(!p){ p={id:uid(),name:name,entries:[]}; S.people.push(p); }
+    if(!p){ p={id:uid(),name:name,fam:ui.tab==='fam'&&!ui.person,entries:[]}; S.people.push(p); }
   }
   var dir = $('fDir').querySelector('[aria-pressed="true"]').dataset.d==='1'?1:-1;
   var cb = $('fCur').querySelector('[aria-pressed="true"]'), cu = cb ? cb.dataset.fc : S.currency;
   p.entries.push({id:uid(),amount:dir*amt,cur:cu,note:$('fNote').value.trim(),date:Date.now()});
   ui.cur = cu;
+  if(!ui.person) ui.tab = p.fam?'fam':'main';
   persist(); closeSheet(); show();
 }
 function confirmSheet(title,text,label,fn){
@@ -519,6 +535,7 @@ function menuSheet(){
     '<div class="opt"><span>'+esc(t('language'))+'</span>'+seg('lang',lang(),[['en','English'],['tr','Türkçe']])+'</div>'+
     '<div class="opt"><span>'+esc(t('theme'))+'</span>'+seg('th',S.theme,[['system',t('thSys')],['light',t('thLight')],['dark',t('thDark')]])+'</div>'+
     '<button id="mCur">'+esc(t('defCur'))+'<small>'+esc(S.currency)+'</small></button>'+
+    '<button id="mTmt">'+esc(t('tmtRate'))+'<small>'+esc(S.tmt?'1 $ = '+S.tmt.toLocaleString(loc(),{maximumFractionDigits:4})+' TMT':t('tmtAuto'))+'</small></button>'+
     (a?'<button id="mAuto">'+esc(t('auto'))+'<small>'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+'</small></button>':'')+
     (A?'<button id="mExp">'+esc(t('exp'))+'<small>'+esc(t('expS'))+'</small></button>'+
        '<button id="mImp">'+esc(t('imp'))+'<small>'+esc(t('impS'))+'</small></button>'+
@@ -542,6 +559,12 @@ function autoSheet(){
   $('aTime').onchange=function(){ if($('aToggle').dataset.on==='1'){ var hm=readTime(); A.setAutoBackup(true,hm[0],hm[1]); autoSheet(); } };
 }
 function readTime(){var m=/^(\d{1,2}):(\d{2})/.exec($('aTime').value||''); return m?[Math.min(23,+m[1]),Math.min(59,+m[2])]:[21,0];}
+function tmtSheet(){
+  openSheet('tmt','<h2>'+esc(t('tmtRate'))+'</h2><label class="field"><span>1 $ = ? TMT</span>'+
+    '<input id="tmt" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="3.5" value="'+(S.tmt?esc(String(S.tmt)):'')+'"></label>'+
+    '<p class="note">'+esc(t('tmtHint'))+'</p>'+
+    '<button class="btn primary" id="tmtSave" style="width:100%">'+esc(t('save'))+'</button>');
+}
 function currencySheet(){
   openSheet('cur','<h2>'+esc(t('defCur'))+'</h2><label class="field"><span>'+esc(t('curHint'))+'</span>'+
     '<input id="cur" type="text" maxlength="6" autocomplete="off" value="'+esc(S.currency)+'"></label>'+
@@ -585,6 +608,7 @@ $('curs').onclick=function(e){
   } else ui.cur=b.dataset.cur;
   renderHome();
 };
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(b){ui.tab=b.dataset.tab;renderHome();}};
 $('filter').onclick=function(e){var b=e.target.closest('button');if(b){ui.filter=b.dataset.f;renderHome();}};
 $('sortBtn').onclick=function(){ui.desc=!ui.desc;renderHome();};
 $('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.dataset.id;show();window.scrollTo(0,0);}};
@@ -600,6 +624,7 @@ $('detail').onclick=function(e){
       persist(); show();
     });
   }
+  else if(el.closest('#famBtn')){ p.fam=!p.fam; persist(); renderDetail(); toast(t(p.fam?'movedFam':'movedMain')); }
   else if(el.closest('#removePerson')){
     confirmSheet(t('rmQ',{n:p.name}), t('rmT'), t('rmY'), function(){
       S.people=S.people.filter(function(x){return x.id!==p.id;}); ui.person=null; persist(); show();
@@ -626,6 +651,11 @@ $('sheet').onclick=function(e){
   else if(b.dataset.c){ $('cur').value=b.dataset.c; }
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
   else if(b.id==='mAuto') autoSheet();
+  else if(b.id==='mTmt') tmtSheet();
+  else if(b.id==='tmtSave'){
+    var raw=$('tmt').value.replace(/\s/g,'').replace(',','.'), v=parseFloat(raw);
+    S.tmt = raw && isFinite(v) && v>0 ? v : null; persist(); show(); menuSheet();
+  }
   else if(b.id==='aFile'){ A.chooseAutoBackupFile('hasap-auto-backup.json'); }
   else if(b.id==='aToggle'){
     if(b.dataset.on!=='1' && b.dataset.file!=='1'){ toast(t('autoNeedFile')); return; }
@@ -640,7 +670,7 @@ $('sheet').addEventListener('keydown',function(e){ if(e.key==='Enter' && $('fSav
 
 /* ---------- native ---------- */
 window.onBack=function(){
-  if(ui.sheet){ if(ui.sheet==='auto'||ui.sheet==='cur') menuSheet(); else closeSheet(); return true; }
+  if(ui.sheet){ if(ui.sheet==='auto'||ui.sheet==='cur'||ui.sheet==='tmt') menuSheet(); else closeSheet(); return true; }
   if(ui.person){ ui.person=null; show(); return true; }
   return false;
 };
