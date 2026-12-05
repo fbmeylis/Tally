@@ -37,7 +37,7 @@ jobs:
             git checkout -q "$SHA"
             gradle --no-daemon -q clean assembleRelease
             cp app/build/outputs/apk/release/app-release.apk "$NAME.apk"
-            gh release create "v$V" "$NAME.apk" --title "$NAME $V" --notes "$NAME version $V." --target "$SHA" --latest=false
+            gh release create "v$V" "$NAME.apk" --title "$NAME $V" --notes "$NAME version $V." --latest=false
             rm -f "$NAME.apk"
           done <<'LIST'
           0c41221 1.0 Tally
