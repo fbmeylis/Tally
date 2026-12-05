@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Your balance and the biggest debts at a glance.</string>
+    <color name="w_bg">#D8ECE7</color>
+    <color name="w_fg">#0C2B27</color>
+    <color name="w_in">#0E6B55</color>
+    <color name="w_out">#B8452C</color>
+</resources>

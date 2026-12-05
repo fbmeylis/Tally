@@ -222,6 +222,7 @@ en:{
  n_no_contacts_app:'No contacts app found', n_no_picker:'No file picker found', n_no_name:'That contact has no name',
  n_nothing_to_share:'Nothing can receive the summary',
  sOwesYou:'{n} owes you {a}', sYouOwe:'You owe {n} {a}', sAllSettled:'Everything is settled.',
+ widget:'Add home screen widget', widgetS:'Balance and biggest debts on your home screen.', n_widget_manual:'Long-press your home screen, then choose Widgets > Hasap.',
  tabMain:'People', tabFam:'Family', toFam:'Move to Family', toMain:'Move out of Family', movedFam:'Moved to Family', movedMain:'Moved to People',
  emptyFam:'Nobody in Family yet. Open a person and tap “Move to Family”, or add a debt from this tab.',
  tmtRate:'TMT rate', tmtAuto:'Automatic (official rate)', tmtHint:'How many TMT for 1 US dollar. Leave empty to use the automatic rate.',
@@ -260,6 +261,7 @@ tr:{
  n_no_contacts_app:'Rehber uygulaması bulunamadı', n_no_picker:'Dosya seçici bulunamadı', n_no_name:'Bu kişinin adı yok',
  n_nothing_to_share:'Özeti alabilecek uygulama yok',
  sOwesYou:'{n} sana {a} borçlu', sYouOwe:'{n} kişisine {a} borçlusun', sAllSettled:'Tüm hesaplar kapalı.',
+ widget:'Ana ekrana widget ekle', widgetS:'Bakiye ve en büyük borçlar ana ekranında.', n_widget_manual:'Ana ekrana uzun bas, sonra Widget’lar > Hasap’ı seç.',
  tabMain:'Kişiler', tabFam:'Aile', toFam:'Aileye taşı', toMain:'Aileden çıkar', movedFam:'Aileye taşındı', movedMain:'Kişilere taşındı',
  emptyFam:'Ailede henüz kimse yok. Bir kişiyi açıp “Aileye taşı”ya dokun ya da bu sekmeden borç ekle.',
  tmtRate:'TMT kuru', tmtAuto:'Otomatik (resmi kur)', tmtHint:'1 ABD doları kaç TMT eder. Otomatik kur için boş bırak.',
@@ -537,6 +539,7 @@ function menuSheet(){
     '<button id="mCur">'+esc(t('defCur'))+'<small>'+esc(S.currency)+'</small></button>'+
     '<button id="mTmt">'+esc(t('tmtRate'))+'<small>'+esc(S.tmt?'1 $ = '+S.tmt.toLocaleString(loc(),{maximumFractionDigits:4})+' TMT':t('tmtAuto'))+'</small></button>'+
     (a?'<button id="mAuto">'+esc(t('auto'))+'<small>'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+'</small></button>':'')+
+    (A&&A.addWidget?'<button id="mWidget">'+esc(t('widget'))+'<small>'+esc(t('widgetS'))+'</small></button>':'')+
     (A?'<button id="mExp">'+esc(t('exp'))+'<small>'+esc(t('expS'))+'</small></button>'+
        '<button id="mImp">'+esc(t('imp'))+'<small>'+esc(t('impS'))+'</small></button>'+
        '<button id="mKeep">'+esc(t('keep'))+'<small>'+esc(t('keepS'))+'</small></button>':'')+
@@ -652,6 +655,7 @@ $('sheet').onclick=function(e){
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
   else if(b.id==='mAuto') autoSheet();
   else if(b.id==='mTmt') tmtSheet();
+  else if(b.id==='mWidget'){ closeSheet(); A.addWidget(); }
   else if(b.id==='tmtSave'){
     var raw=$('tmt').value.replace(/\s/g,'').replace(',','.'), v=parseFloat(raw);
     S.tmt = raw && isFinite(v) && v>0 ? v : null; persist(); show(); menuSheet();

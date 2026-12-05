@@ -1,6 +1,8 @@
 package app.tally.wallet;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -147,7 +149,9 @@ public class MainActivity extends Activity {
                     try (OutputStream out = new FileOutputStream(tmp)) {
                         out.write(json.getBytes(StandardCharsets.UTF_8));
                     }
-                    return tmp.renameTo(dst);
+                    boolean ok = tmp.renameTo(dst);
+                    HasapWidget.updateAll(getApplicationContext());
+                    return ok;
                 } catch (Exception e) {
                     return false;
                 }
@@ -294,6 +298,7 @@ public class MainActivity extends Activity {
                     out.put("time", System.currentTimeMillis());
                     Backup.prefs(MainActivity.this).edit().putString("rates", out.toString()).apply();
                     emit("rates", out.toString());
+                    HasapWidget.updateAll(getApplicationContext());
                 } catch (Exception ignored) {
                 } finally {
                     if (c != null) {
@@ -301,6 +306,23 @@ public class MainActivity extends Activity {
                     }
                 }
             }).start();
+        }
+
+        /** Asks the launcher to place the widget on the home screen. */
+        @JavascriptInterface
+        public void addWidget() {
+            runOnUiThread(() -> {
+                try {
+                    AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
+                    if (m.isRequestPinAppWidgetSupported()) {
+                        m.requestPinAppWidget(new ComponentName(MainActivity.this, HasapWidget.class), null, null);
+                    } else {
+                        emit("toast", "widget_manual");
+                    }
+                } catch (Exception e) {
+                    emit("toast", "widget_manual");
+                }
+            });
         }
 
         /** Opens the system share sheet with plain text (WhatsApp, SMS, email and so on). */
