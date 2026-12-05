@@ -624,13 +624,13 @@ function personLink(p){
   return SHARE_URL+'#'+b;
 }
 function personText(p){
-  var out=[p.name], cs=pcurs(p), any=false;
-  cs.forEach(function(c){ var b=bal(p,c); if(b){ any=true; out.push(t(b>0?'shOwesMe':'shIOwe',{n:p.name,a:money(b,c)})); } });
-  if(!any) out.push(t('shSettled',{n:p.name}));
-  var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,15);
-  if(es.length){ out.push('',t('shHistory')+':');
-    es.forEach(function(e){ out.push(day(e.date)+' · '+(e.note||(e.amount>0?t('entIn'):t('entOut')))+' · '+signed(e.amount,e.cur)); }); }
-  out.push('',t('shLink')+':',personLink(p));
+  /* Short on purpose: name, total per currency (+ they owe me, − I owe them), then the history. */
+  var out=[p.name], cs=pcurs(p);
+  if(!cs.length) out.push(signed(0,S.currency));
+  cs.forEach(function(c){ out.push(signed(bal(p,c),c)); });
+  var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,30);
+  if(es.length){ out.push('');
+    es.forEach(function(e){ out.push(day(e.date)+' · '+(e.note?e.note+' · ':'')+signed(e.amount,e.cur)); }); }
   return out.join('\n');
 }
 function summaryText(){
