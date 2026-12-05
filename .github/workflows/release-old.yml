@@ -30,7 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          while read -r SHA V NAME; do
+          while read -r SHA V NAME <&3; do
             if gh release view "v$V" >/dev/null 2>&1; then
               echo "v$V already released"; continue
             fi
@@ -39,7 +39,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk "$NAME.apk"
             gh release create "v$V" "$NAME.apk" --title "$NAME $V" --notes "$NAME version $V." --latest=false
             rm -f "$NAME.apk"
-          done <<'LIST'
+          done 3<<'LIST'
           0c41221 1.0 Tally
           b9a47fe 1.1 Tally
           53b6ce3 1.2 Hasap
