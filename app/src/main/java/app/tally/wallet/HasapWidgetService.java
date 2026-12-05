@@ -51,7 +51,7 @@ public class HasapWidgetService extends RemoteViewsService {
             v.setTextViewText(R.id.w_amt, HasapWidget.signed(r.balance, data.cur, data.loc));
             v.setTextColor(R.id.w_amt, c.getColor(
                     r.balance > 0 ? R.color.w_in : r.balance < 0 ? R.color.w_out : R.color.w_fg));
-            v.setOnClickFillInIntent(R.id.w_row, new Intent());
+            v.setOnClickFillInIntent(R.id.w_row, new Intent().putExtra("person", r.id));
             return v;
         }
 

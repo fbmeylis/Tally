@@ -49,11 +49,13 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private String pendingExport;
+    private String pendingPerson;
     private final Object fileLock = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pendingPerson = takePerson(getIntent());
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -69,6 +71,26 @@ public class MainActivity extends Activity {
         if (sp.getBoolean("enabled", false)
                 && System.currentTimeMillis() - sp.getLong("last", 0) > 24L * 60 * 60 * 1000) {
             new Thread(() -> Backup.run(getApplicationContext())).start();
+        }
+    }
+
+    /** A person id sent by the widget when one of its rows is tapped. */
+    private static String takePerson(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+        String id = intent.getStringExtra("person");
+        intent.removeExtra("person");
+        return id;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String id = takePerson(intent);
+        if (id != null) {
+            emit("person", id);
         }
     }
 
@@ -306,6 +328,14 @@ public class MainActivity extends Activity {
                     }
                 }
             }).start();
+        }
+
+        /** The person to open at start, if the app was opened from a widget row. */
+        @JavascriptInterface
+        public String takePendingPerson() {
+            String id = pendingPerson;
+            pendingPerson = null;
+            return id == null ? "" : id;
         }
 
         /** Asks the launcher to place the widget on the home screen. */

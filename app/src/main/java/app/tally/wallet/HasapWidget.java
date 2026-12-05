@@ -35,6 +35,7 @@ public class HasapWidget extends AppWidgetProvider {
     private static final String[] COMMON = {"€", "$", "TMT", "zł", "₺"};
 
     static final class Row implements Comparable<Row> {
+        String id;
         String name;
         long balance;
 
@@ -47,7 +48,7 @@ public class HasapWidget extends AppWidgetProvider {
     static final class Data {
         String cur = "zł";
         Locale loc = Locale.UK;
-        boolean tr;
+        String lang = "en";
         long in;
         long out;
         final List<Row> rows = new ArrayList<>();
@@ -152,7 +153,7 @@ public class HasapWidget extends AppWidgetProvider {
                 JSONObject d = new JSONObject(read(f));
                 String def = d.optString("currency", "zł");
                 String l = d.optString("lang", "");
-                if ("tr".equals(l) || "en".equals(l)) {
+                if ("tr".equals(l) || "en".equals(l) || "tk".equals(l)) {
                     lang = l;
                 }
                 boolean conv = d.optBoolean("conv", false);
@@ -215,6 +216,7 @@ public class HasapWidget extends AppWidgetProvider {
                         continue;
                     }
                     Row r = new Row();
+                    r.id = p.optString("id", "");
                     r.name = p.optString("name", "?");
                     r.balance = Math.round(sum);
                     if (r.balance > 0) {
@@ -228,8 +230,9 @@ public class HasapWidget extends AppWidgetProvider {
             }
         } catch (Exception ignored) {
         }
-        out.tr = "tr".equals(lang);
-        out.loc = out.tr ? new Locale("tr", "TR") : Locale.UK;
+        out.lang = "tr".equals(lang) || "tk".equals(lang) ? lang : "en";
+        out.loc = "tr".equals(out.lang) ? new Locale("tr", "TR")
+                : "tk".equals(out.lang) ? new Locale("tk", "TM") : Locale.UK;
         return out;
     }
 
@@ -247,7 +250,8 @@ public class HasapWidget extends AppWidgetProvider {
         } else {
             v.setViewVisibility(R.id.w_beam, View.GONE);
         }
-        v.setTextViewText(R.id.w_empty, d.tr ? "Bu para biriminde borç yok" : "No debts in this currency");
+        v.setTextViewText(R.id.w_empty, "tr".equals(d.lang) ? "Bu para biriminde borç yok"
+                : "tk".equals(d.lang) ? "Bu pul birliginde bergi ýok" : "No debts in this currency");
 
         // Scrolling list of people.
         Intent svc = new Intent(c, HasapWidgetService.class);
@@ -256,7 +260,8 @@ public class HasapWidget extends AppWidgetProvider {
         v.setEmptyView(R.id.w_list, R.id.w_empty);
 
         Intent open = new Intent(c, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 1, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, 2, open,
