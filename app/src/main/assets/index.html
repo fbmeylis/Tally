@@ -228,7 +228,7 @@ en:{
  tmtRate:'TMT rate', tmtAuto:'Automatic (official rate)', tmtHint:'How many TMT for 1 US dollar. Leave empty to use the automatic rate.',
  allCur:'All converted', rateNote:'All currencies converted at rates from {d}. Rates by ExchangeRate-API.',
  noRate:'Not included, no rate: {c}', noRates:'Exchange rates aren’t loaded yet. Connect to the internet and try again.',
- share:'Share', shOwesMe:'{n} owes me {a}', shIOwe:'I owe {n} {a}', shSettled:'All settled with {n}', shHistory:'History'
+ shLink:'Open the full page or add an entry', propQ:'Add entry from {n}?', propBad:'That entry link is broken', propAdded:'Entry added', share:'Share', shOwesMe:'{n} owes me {a}', shIOwe:'I owe {n} {a}', shSettled:'All settled with {n}', shHistory:'History'
 },
 tr:{
  net:'Net bakiye', netIn:'Genel olarak alacaklısın', netOut:'Genel olarak borçlusun', owed:'Alacağın', owe:'Borcun',
@@ -267,7 +267,7 @@ tr:{
  tmtRate:'TMT kuru', tmtAuto:'Otomatik (resmi kur)', tmtHint:'1 ABD doları kaç TMT eder. Otomatik kur için boş bırak.',
  allCur:'Hepsi çevrilmiş', rateNote:'Tüm para birimleri {d} tarihli kurlarla çevrildi. Kurlar: ExchangeRate-API.',
  noRate:'Dahil değil, kur yok: {c}', noRates:'Döviz kurları henüz yüklenmedi. İnternete bağlanıp tekrar dene.',
- share:'Paylaş', shOwesMe:'{n} bana {a} borçlu', shIOwe:'{n} kişisine {a} borçluyum', shSettled:'{n} ile hesap kapalı', shHistory:'Geçmiş'
+ shLink:'Tam sayfayı aç ya da kayıt ekle', propQ:'{n} kişisinden gelen kayıt eklensin mi?', propBad:'Bu kayıt bağlantısı bozuk', propAdded:'Kayıt eklendi', share:'Paylaş', shOwesMe:'{n} bana {a} borçlu', shIOwe:'{n} kişisine {a} borçluyum', shSettled:'{n} ile hesap kapalı', shHistory:'Geçmiş'
 },
 tk:{
  net:'Arassa galyndy', netIn:'Umuman, algyň bar', netOut:'Umuman, bergiň bar', owed:'Algyň', owe:'Bergiň',
@@ -302,7 +302,7 @@ tk:{
  sOwesYou:'{n} saňa {a} bergili', sYouOwe:'{n} — sen oňa {a} bergili', sAllSettled:'Ähli hasaplar ýapyk.',
  allCur:'Hemmesi öwrülen', rateNote:'Ähli pul birlikleri {d} senesindäki kurslar bilen öwrüldi. Kurslar: ExchangeRate-API.',
  noRate:'Goşulmadyk, kurs ýok: {c}', noRates:'Walýuta kurslary entek ýüklenmedi. Internede birigip, gaýtadan synanyş.',
- share:'Paýlaş', shOwesMe:'{n} maňa {a} bergili', shIOwe:'{n} — men oňa {a} bergili', shSettled:'{n} bilen hasap ýapyk', shHistory:'Taryh',
+ shLink:'Doly sahypany aç ýa-da ýazgy goş', propQ:'{n} iberen ýazgy goşulsynmy?', propBad:'Bu ýazgy baglanyşygy bozuk', propAdded:'Ýazgy goşuldy', share:'Paýlaş', shOwesMe:'{n} maňa {a} bergili', shIOwe:'{n} — men oňa {a} bergili', shSettled:'{n} bilen hasap ýapyk', shHistory:'Taryh',
  tabMain:'Adamlar', tabFam:'Maşgala', toFam:'Maşgala geçir', toMain:'Maşgaladan çykar', movedFam:'Maşgala geçirildi', movedMain:'Adamlara geçirildi',
  emptyFam:'Maşgalada entek hiç kim ýok. Bir adamy açyp “Maşgala geçir” düwmesine bas ýa-da şu goýmadan bergi goş.',
  tmtRate:'TMT kursy', tmtAuto:'Awtomatik (resmi kurs)', tmtHint:'1 ABŞ dollary näçe TMT. Awtomatik kurs üçin boş goý.',
@@ -558,9 +558,9 @@ function saveEntry(){
   if(!ui.person) ui.tab = p.fam?'fam':'main';
   persist(); closeSheet(); show();
 }
-function confirmSheet(title,text,label,fn){
+function confirmSheet(title,text,label,fn,cls){
   openSheet('confirm','<h2>'+esc(title)+'</h2><p class="note">'+esc(text)+'</p><div class="stack">'+
-    '<button class="btn danger" id="cYes">'+esc(label)+'</button><button class="btn" id="cNo">'+esc(t('cancel'))+'</button></div>');
+    '<button class="btn '+(cls||'danger')+'" id="cYes">'+esc(label)+'</button><button class="btn" id="cNo">'+esc(t('cancel'))+'</button></div>');
   $('cYes').onclick=function(){closeSheet();fn();};
   $('cNo').onclick=closeSheet;
 }
@@ -613,6 +613,16 @@ function currencySheet(){
     '<div class="chips">'+COMMON.map(function(c){return '<button type="button" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>'+
     '<button class="btn primary" id="curSave" style="width:100%">'+esc(t('save'))+'</button>');
 }
+/* A link that opens a read-only page for this person. The data travels inside the link itself
+   (after the #), so nothing is uploaded anywhere. */
+var SHARE_URL = 'https://fbmeylis.github.io/Tally/';
+function personLink(p){
+  var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,60)
+    .map(function(e){return [e.amount,e.cur,e.note||'',Math.floor(e.date/86400000)];});
+  var json=JSON.stringify({v:1,i:p.id,n:p.name,l:lang(),t:Math.floor(Date.now()/86400000),e:es});
+  var b=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return SHARE_URL+'#'+b;
+}
 function personText(p){
   var out=[p.name], cs=pcurs(p), any=false;
   cs.forEach(function(c){ var b=bal(p,c); if(b){ any=true; out.push(t(b>0?'shOwesMe':'shIOwe',{n:p.name,a:money(b,c)})); } });
@@ -620,7 +630,7 @@ function personText(p){
   var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,15);
   if(es.length){ out.push('',t('shHistory')+':');
     es.forEach(function(e){ out.push(day(e.date)+' · '+(e.note||(e.amount>0?t('entIn'):t('entOut')))+' · '+signed(e.amount,e.cur)); }); }
-  out.push('','Hasap');
+  out.push('',t('shLink')+':',personLink(p));
   return out.join('\n');
 }
 function summaryText(){
@@ -722,10 +732,24 @@ function openPerson(id){
   if(ui.sheet) closeSheet();
   ui.tab = p.fam?'fam':'main'; ui.person = p.id; show(); window.scrollTo(0,0);
 }
+/* An entry the other person filled in on their shared page and sent back. Nothing is added until confirmed. */
+function onProposal(raw){
+  var d=null;
+  try{ var h=String(raw).replace(/-/g,'+').replace(/_/g,'/'); while(h.length%4) h+='='; d=JSON.parse(decodeURIComponent(escape(atob(h)))); }catch(e){}
+  if(!d || d.k!=='p' || typeof d.a!=='number' || !isFinite(d.a) || !Math.round(d.a)){ toast(t('propBad')); return; }
+  var amt=Math.round(d.a), cu=cur1(d.c,S.currency), nm=(String(d.n||'').trim().slice(0,80))||'?', note=String(d.o||'').trim().slice(0,100);
+  var p=find(String(d.i||''))||byName(nm), who=p?p.name:nm;
+  confirmSheet(t('propQ',{n:nm}), who+' \u00b7 '+signed(amt,cu)+(note?' \u00b7 '+note:''), t('addEntry'), function(){
+    if(!p){ p={id:uid(),name:nm,fam:false,entries:[]}; S.people.push(p); }
+    p.entries.push({id:uid(),amount:amt,cur:cu,note:(note?note+' ':'')+'('+nm+')',date:Date.now()});
+    persist(); openPerson(p.id); toast(t('propAdded'));
+  }, 'primary');
+}
 window.onNative=function(ev,payload){
   if(ev==='toast'){ var k='n_'+payload; toast(L.en[k]?t(k):payload); if(ui.sheet==='auto') autoSheet(); }
   else if(ev==='auto'){ if(ui.sheet==='auto') autoSheet(); }
   else if(ev==='person'){ openPerson(payload); }
+  else if(ev==='proposal'){ onProposal(payload); }
   else if(ev==='rates'){ if(payload && setRates(payload) && !ui.person) renderHome(); }
   else if(ev==='contact'){ var f=$('fName'); if(f){ f.value=payload; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
   else if(ev==='imported'){
@@ -743,6 +767,7 @@ try{ if(A && A.getRates) setRates(A.getRates()); }catch(e){}
 if(!haveRates() || Date.now()-(RATES.time||0) > 12*3600*1000) refreshRates();
 applyTheme(); show();
 try{ var pp = A && A.takePendingPerson ? A.takePendingPerson() : ''; if(pp) openPerson(pp); }catch(e){}
+try{ var pr = A && A.takePendingProposal ? A.takePendingProposal() : ''; if(pr) onProposal(pr); }catch(e){}
 })();
 </script>
 </body>

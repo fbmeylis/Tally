@@ -50,12 +50,14 @@ public class MainActivity extends Activity {
     private WebView web;
     private String pendingExport;
     private String pendingPerson;
+    private String pendingProposal;
     private final Object fileLock = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         pendingPerson = takePerson(getIntent());
+        pendingProposal = takeProposal(getIntent());
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -84,10 +86,32 @@ public class MainActivity extends Activity {
         return id;
     }
 
+    /** An entry sent back from a shared page, arriving as hasap://add?d=... */
+    private static String takeProposal(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+        Uri u = intent.getData();
+        if (u == null || !"hasap".equals(u.getScheme())) {
+            return null;
+        }
+        String d = null;
+        try {
+            d = u.getQueryParameter("d");
+        } catch (Exception ignored) {
+        }
+        intent.setData(null);
+        return d;
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        String proposal = takeProposal(intent);
+        if (proposal != null) {
+            emit("proposal", proposal);
+        }
         String id = takePerson(intent);
         if (id != null) {
             emit("person", id);
@@ -336,6 +360,14 @@ public class MainActivity extends Activity {
             String id = pendingPerson;
             pendingPerson = null;
             return id == null ? "" : id;
+        }
+
+        /** An entry link the app was opened with, if any. */
+        @JavascriptInterface
+        public String takePendingProposal() {
+            String d = pendingProposal;
+            pendingProposal = null;
+            return d == null ? "" : d;
         }
 
         /** Asks the launcher to place the widget on the home screen. */
