@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Tally</title>
+<title>Hasap</title>
 <style>
 /* Layout idea: one column. A tinted balance card that takes the phone's own colour,
    a beam that weighs "owed" against "owe", then people ranked by amount. */
@@ -139,7 +139,7 @@ input{-webkit-user-select:text;user-select:text}
 
 <div class="view" id="home">
   <div class="top">
-    <div class="brand">Tally</div>
+    <div class="brand">Hasap</div>
     <button class="icon" id="menuBtn" aria-label="Menu">&#8943;</button>
   </div>
   <div class="curs" id="curs" hidden></div>
@@ -213,7 +213,7 @@ en:{
  imp:'Restore from backup', impS:'Replaces what is on this phone.',
  keep:'Send summary to Google Keep', keepS:'Creates a note with everyone’s balance.',
  restoreQ:'Restore this backup?', restoreT:'It has {n} people and replaces everything on this phone.', restoreY:'Restore',
- restored:'Backup restored', notBackup:'That file is not a Tally backup',
+ restored:'Backup restored', notBackup:'That file is not a Hasap backup',
  n_backup_saved:'Backup saved', n_backup_failed:'Backup failed, try again', n_failed:'That didn’t work, try again',
  n_no_contacts_app:'No contacts app found', n_no_picker:'No file picker found', n_no_name:'That contact has no name',
  n_nothing_to_share:'Nothing can receive the summary',
@@ -248,7 +248,7 @@ tr:{
  imp:'Yedekten geri yükle', impS:'Bu telefondaki verilerin yerini alır.',
  keep:'Özeti Google Keep’e gönder', keepS:'Herkesin bakiyesiyle bir not oluşturur.',
  restoreQ:'Bu yedek geri yüklensin mi?', restoreT:'{n} kişi içeriyor ve bu telefondaki her şeyin yerini alır.', restoreY:'Geri yükle',
- restored:'Yedek geri yüklendi', notBackup:'Bu dosya bir Tally yedeği değil',
+ restored:'Yedek geri yüklendi', notBackup:'Bu dosya bir Hasap yedeği değil',
  n_backup_saved:'Yedek kaydedildi', n_backup_failed:'Yedekleme başarısız, tekrar dene', n_failed:'Olmadı, tekrar dene',
  n_no_contacts_app:'Rehber uygulaması bulunamadı', n_no_picker:'Dosya seçici bulunamadı', n_no_name:'Bu kişinin adı yok',
  n_nothing_to_share:'Özeti alabilecek uygulama yok',
@@ -555,7 +555,7 @@ function personText(p){
   var es=p.entries.slice().sort(function(a,c){return c.date-a.date;}).slice(0,15);
   if(es.length){ out.push('',t('shHistory')+':');
     es.forEach(function(e){ out.push(day(e.date)+' · '+(e.note||(e.amount>0?t('entIn'):t('entOut')))+' · '+signed(e.amount,e.cur)); }); }
-  out.push('','Tally');
+  out.push('','Hasap');
   return out.join('\n');
 }
 function summaryText(){
@@ -592,7 +592,7 @@ $('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.d
 $('detail').onclick=function(e){
   var el=e.target, p=find(ui.person); if(!p) return;
   if(el.closest('#backBtn')){ ui.person=null; show(); }
-  else if(el.closest('#shareBtn')){ try{A.shareText('Tally – '+p.name, personText(p));}catch(x){} }
+  else if(el.closest('#shareBtn')){ try{A.shareText('Hasap – '+p.name, personText(p));}catch(x){} }
   else if(el.closest('#addHere')) addSheet(p.id);
   else if(el.closest('#settle')){
     confirmSheet(t('settleQ',{n:p.name}), t('settleT'), t('settleY'), function(){
@@ -626,15 +626,15 @@ $('sheet').onclick=function(e){
   else if(b.dataset.c){ $('cur').value=b.dataset.c; }
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
   else if(b.id==='mAuto') autoSheet();
-  else if(b.id==='aFile'){ A.chooseAutoBackupFile('tally-auto-backup.json'); }
+  else if(b.id==='aFile'){ A.chooseAutoBackupFile('hasap-auto-backup.json'); }
   else if(b.id==='aToggle'){
     if(b.dataset.on!=='1' && b.dataset.file!=='1'){ toast(t('autoNeedFile')); return; }
     var hm=readTime(); A.setAutoBackup(b.dataset.on!=='1',hm[0],hm[1]); autoSheet();
   }
   else if(b.id==='aNow'){ A.backupNow(); }
-  else if(b.id==='mExp'){ closeSheet(); A.exportBackup(JSON.stringify(S,null,1),'tally-backup-'+new Date().toISOString().slice(0,10)+'.json'); }
+  else if(b.id==='mExp'){ closeSheet(); A.exportBackup(JSON.stringify(S,null,1),'hasap-backup-'+new Date().toISOString().slice(0,10)+'.json'); }
   else if(b.id==='mImp'){ closeSheet(); A.importBackup(); }
-  else if(b.id==='mKeep'){ closeSheet(); A.shareToKeep('Tally – '+day(Date.now()), summaryText()); }
+  else if(b.id==='mKeep'){ closeSheet(); A.shareToKeep('Hasap – '+day(Date.now()), summaryText()); }
 };
 $('sheet').addEventListener('keydown',function(e){ if(e.key==='Enter' && $('fSave') && ui.sheet==='add'){ e.preventDefault(); saveEntry(); } });
 

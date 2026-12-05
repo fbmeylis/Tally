@@ -1,4 +1,4 @@
-# Tally
+# Hasap
 
 A minimalist debt wallet for Android. Pick a person from your contacts, record
 what they owe you or what you owe them, and see everyone ranked by amount with
@@ -12,7 +12,7 @@ the totals on top.
 3. Open the repository's **Actions** tab. A run called "Build APK" starts by
    itself and takes about three minutes.
 4. When it turns green, open **Releases** on the repository page and download
-   `Tally.apk` on your phone. Open it and allow the install.
+   `Hasap.apk` on your phone. Open it and allow the install.
 
 ## Or build it on a computer
 

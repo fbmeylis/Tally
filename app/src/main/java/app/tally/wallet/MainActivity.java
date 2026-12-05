@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
-        return "tally-auto-backup.json";
+        return "hasap-auto-backup.json";
     }
 
     @Override
