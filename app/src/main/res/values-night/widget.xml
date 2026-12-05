@@ -4,4 +4,5 @@
     <color name="w_fg">#CDEFE8</color>
     <color name="w_in">#56C7A6</color>
     <color name="w_out">#F08D73</color>
+    <color name="w_chip">#26FFFFFF</color>
 </resources>
