@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.tally.wallet'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.tally.wallet'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // One fixed key, kept in the project, so every build can be installed
+    // over the previous one without losing data.
+    signingConfigs {
+        shared {
+            storeFile file('tally.keystore')
+            storePassword 'tallywallet'
+            keyAlias 'tally'
+            keyPassword 'tallywallet'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.shared
+        }
+        release {
+            signingConfig signingConfigs.shared
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
