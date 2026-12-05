@@ -38,6 +38,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          # A permanent release for this version.
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" Hasap.apk --clobber
+          else
+            gh release create "v$V" Hasap.apk --title "Hasap $V" --notes "Hasap version $V." --target "$GITHUB_SHA" --latest=false
+          fi
+          # "latest" always points at the newest build, so the download link never changes.
           gh release delete latest --yes --cleanup-tag || true
           sleep 5
-          gh release create latest Hasap.apk --title "Hasap" --notes "Download Hasap.apk on your phone and open it to install."
+          gh release create latest Hasap.apk --title "Hasap $V (latest)" --notes "Download Hasap.apk on your phone and open it to install." --target "$GITHUB_SHA"
