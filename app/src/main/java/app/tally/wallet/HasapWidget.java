@@ -6,7 +6,9 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -24,15 +26,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Home screen widget: net balance, owed against owe, and a scrolling list of
- * everyone on the People tab (Family and Accounts are left out). Tapping the currency chip
- * switches currency, and debts in other currencies are converted into it with
- * the last downloaded exchange rates.
+ * Home screen widget.
+ *
+ * Sections: People, Family, Accounts (tap a tab). Options in the top row:
+ * hide amounts, sort order, currency. "+" opens the add form in the app and a
+ * row opens that person or account. Debts in other currencies are converted
+ * into the chosen one with the last downloaded exchange rates.
  */
 public class HasapWidget extends AppWidgetProvider {
 
-    static final String ACTION_CUR = "app.tally.wallet.WIDGET_CUR";
+    private static final String ACTION = "app.tally.wallet.WIDGET_";
+    private static final String[] TABS = {"main", "fam", "acc"};
     private static final String[] COMMON = {"€", "$", "TMT", "zł", "₺"};
+    static final String MASK = "••••";
 
     static final class Row implements Comparable<Row> {
         String id;
@@ -47,23 +53,37 @@ public class HasapWidget extends AppWidgetProvider {
 
     static final class Data {
         String cur = "zł";
-        Locale loc = Locale.UK;
         String lang = "en";
-        long in;
+        String tab = "main";
+        Locale loc = Locale.UK;
+        boolean hide;
+        boolean asc;
         boolean converted;
+        long in;
         long out;
+        long net;
         final List<Row> rows = new ArrayList<>();
         final List<String> currencies = new ArrayList<>();
     }
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent != null && ACTION_CUR.equals(intent.getAction())) {
-            Data d = compute(context);
-            if (!d.currencies.isEmpty()) {
-                int i = d.currencies.indexOf(d.cur);
-                String next = d.currencies.get((i + 1) % d.currencies.size());
-                Backup.prefs(context).edit().putString("w_cur", next).commit();
+        String a = intent == null ? null : intent.getAction();
+        if (a != null && a.startsWith(ACTION)) {
+            String what = a.substring(ACTION.length());
+            SharedPreferences sp = Backup.prefs(context);
+            if (what.equals("CUR")) {
+                Data d = compute(context);
+                if (!d.currencies.isEmpty()) {
+                    int i = d.currencies.indexOf(d.cur);
+                    sp.edit().putString("w_cur", d.currencies.get((i + 1) % d.currencies.size())).commit();
+                }
+            } else if (what.equals("HIDE")) {
+                sp.edit().putBoolean("w_hide", !sp.getBoolean("w_hide", false)).commit();
+            } else if (what.equals("SORT")) {
+                sp.edit().putBoolean("w_asc", !sp.getBoolean("w_asc", false)).commit();
+            } else if (what.startsWith("TAB_")) {
+                sp.edit().putString("w_tab", what.substring(4)).commit();
             }
             updateAll(context);
             return;
@@ -78,6 +98,11 @@ public class HasapWidget extends AppWidgetProvider {
             manager.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
         } catch (Exception ignored) {
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        onUpdate(context, manager, new int[]{id});
     }
 
     /** Redraws every placed widget. Called whenever the wallet changes. */
@@ -144,9 +169,22 @@ public class HasapWidget extends AppWidgetProvider {
         }
     }
 
+    private static boolean inTab(JSONObject p, String tab) {
+        boolean acc = p.optBoolean("acc", false);
+        if ("acc".equals(tab)) {
+            return acc;
+        }
+        return !acc && p.optBoolean("fam", false) == "fam".equals(tab);
+    }
+
     /** Reads the wallet and works out everything the widget shows. Never throws. */
     static Data compute(Context c) {
         Data out = new Data();
+        SharedPreferences sp = Backup.prefs(c);
+        String tab = sp.getString("w_tab", "main");
+        out.tab = "fam".equals(tab) || "acc".equals(tab) ? tab : "main";
+        out.hide = sp.getBoolean("w_hide", false);
+        out.asc = sp.getBoolean("w_asc", false);
         String lang = Locale.getDefault().getLanguage();
         try {
             File f = new File(c.getFilesDir(), Backup.DATA_FILE);
@@ -162,7 +200,7 @@ public class HasapWidget extends AppWidgetProvider {
                     tmt = 0;
                 }
                 JSONObject rates = null;
-                String raw = Backup.prefs(c).getString("rates", "");
+                String raw = sp.getString("rates", "");
                 if (!raw.isEmpty()) {
                     rates = new JSONObject(raw).optJSONObject("rates");
                 }
@@ -172,7 +210,7 @@ public class HasapWidget extends AppWidgetProvider {
                 addOnce(out.currencies, def);
                 for (int i = 0; people != null && i < people.length(); i++) {
                     JSONObject p = people.getJSONObject(i);
-                    if (p.optBoolean("fam", false) || p.optBoolean("acc", false)) {
+                    if (!inTab(p, out.tab)) {
                         continue;
                     }
                     JSONArray es = p.optJSONArray("entries");
@@ -185,13 +223,16 @@ public class HasapWidget extends AppWidgetProvider {
                         addOnce(out.currencies, s);
                     }
                 }
-                String chosen = Backup.prefs(c).getString("w_cur", def);
+                String chosen = sp.getString("w_cur", def);
                 out.cur = out.currencies.contains(chosen) ? chosen : def;
 
+                boolean acc = "acc".equals(out.tab);
                 double rTo = rate(out.cur, rates, tmt);
+                double income = 0;
+                double expense = 0;
                 for (int i = 0; people != null && i < people.length(); i++) {
                     JSONObject p = people.getJSONObject(i);
-                    if (p.optBoolean("fam", false) || p.optBoolean("acc", false)) {
+                    if (!inTab(p, out.tab)) {
                         continue;
                     }
                     JSONArray es = p.optJSONArray("entries");
@@ -201,16 +242,20 @@ public class HasapWidget extends AppWidgetProvider {
                         JSONObject e = es.getJSONObject(j);
                         double amount = e.optDouble("amount", 0);
                         String ec = e.optString("cur", def);
-                        if (ec.equals(out.cur)) {
-                            sum += amount;
-                            counted = true;
-                        } else if (rates != null) {
+                        if (!ec.equals(out.cur)) {
                             double rFrom = rate(ec, rates, tmt);
-                            if (rFrom > 0 && rTo > 0) {
-                                sum += amount / rFrom * rTo;
-                                out.converted = true;
-                                counted = true;
+                            if (rFrom <= 0 || rTo <= 0) {
+                                continue;
                             }
+                            amount = amount / rFrom * rTo;
+                            out.converted = true;
+                        }
+                        sum += amount;
+                        counted = true;
+                        if (amount > 0) {
+                            income += amount;
+                        } else {
+                            expense -= amount;
                         }
                     }
                     if (!counted) {
@@ -220,6 +265,7 @@ public class HasapWidget extends AppWidgetProvider {
                     r.id = p.optString("id", "");
                     r.name = p.optString("name", "?");
                     r.balance = Math.round(sum);
+                    out.net += r.balance;
                     if (r.balance > 0) {
                         out.in += r.balance;
                     } else {
@@ -227,7 +273,24 @@ public class HasapWidget extends AppWidgetProvider {
                     }
                     out.rows.add(r);
                 }
+                if (acc) {
+                    // For accounts the two small totals are income and expenses.
+                    out.in = Math.round(income);
+                    out.out = Math.round(expense);
+                }
                 Collections.sort(out.rows);
+                if (out.asc) {
+                    // Smallest first, but settled (zero) rows stay at the end.
+                    List<Row> nonZero = new ArrayList<>();
+                    List<Row> zero = new ArrayList<>();
+                    for (Row r : out.rows) {
+                        (r.balance == 0 ? zero : nonZero).add(r);
+                    }
+                    Collections.reverse(nonZero);
+                    out.rows.clear();
+                    out.rows.addAll(nonZero);
+                    out.rows.addAll(zero);
+                }
             }
         } catch (Exception ignored) {
         }
@@ -237,39 +300,78 @@ public class HasapWidget extends AppWidgetProvider {
         return out;
     }
 
+    private static String word(String lang, String en, String tr, String tk) {
+        return "tr".equals(lang) ? tr : "tk".equals(lang) ? tk : en;
+    }
+
+    private static PendingIntent broadcast(Context c, int code, String what) {
+        Intent i = new Intent(c, HasapWidget.class).setAction(ACTION + what);
+        return PendingIntent.getBroadcast(c, code, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static RemoteViews build(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         Data d = compute(c);
+        boolean acc = "acc".equals(d.tab);
 
-        v.setTextViewText(R.id.w_cur, d.currencies.size() > 1 ? d.cur + "  ⇄" : d.cur);
-        v.setTextViewText(R.id.w_net, (d.converted ? "\u2248 " : "") + signed(d.in - d.out, d.cur, d.loc));
-        v.setTextViewText(R.id.w_in, "↑ " + money(d.in, d.cur, d.loc));
-        v.setTextViewText(R.id.w_out, "↓ " + money(d.out, d.cur, d.loc));
+        // Options row.
+        v.setTextViewText(R.id.w_hide, d.hide ? MASK : "123");
+        v.setTextViewText(R.id.w_sort, d.asc ? "↑" : "↓");
+        v.setTextViewText(R.id.w_cur, d.currencies.size() > 1 ? d.cur + " ⇄" : d.cur);
+        v.setOnClickPendingIntent(R.id.w_hide, broadcast(c, 20, "HIDE"));
+        v.setOnClickPendingIntent(R.id.w_sort, broadcast(c, 21, "SORT"));
+        v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
+
+        // Section tabs.
+        int[] tabIds = {R.id.w_tab_main, R.id.w_tab_fam, R.id.w_tab_acc};
+        String[] labels = {
+                word(d.lang, "People", "Kişiler", "Adamlar"),
+                word(d.lang, "Family", "Aile", "Maşgala"),
+                word(d.lang, "Accounts", "Hesaplar", "Hasaplar")};
+        int onText = c.getColor(R.color.w_bg);
+        int offText = c.getColor(R.color.w_fg);
+        for (int i = 0; i < TABS.length; i++) {
+            boolean on = TABS[i].equals(d.tab);
+            v.setTextViewText(tabIds[i], labels[i]);
+            v.setInt(tabIds[i], "setBackgroundResource", on ? R.drawable.widget_tab_on : R.drawable.widget_chip);
+            v.setTextColor(tabIds[i], on ? onText : offText);
+            v.setOnClickPendingIntent(tabIds[i], broadcast(c, 10 + i, "TAB_" + TABS[i]));
+        }
+
+        // Totals.
+        String net = (d.converted ? "≈ " : "") + signed(d.net, d.cur, d.loc);
+        v.setTextViewText(R.id.w_net, d.hide ? MASK : net);
+        v.setTextViewText(R.id.w_in, "↑ " + (d.hide ? MASK : money(d.in, d.cur, d.loc)));
+        v.setTextViewText(R.id.w_out, "↓ " + (d.hide ? MASK : money(d.out, d.cur, d.loc)));
         if (d.in + d.out > 0) {
             v.setViewVisibility(R.id.w_beam, View.VISIBLE);
             v.setProgressBar(R.id.w_beam, 1000, (int) Math.round(1000.0 * d.in / (d.in + d.out)), false);
         } else {
             v.setViewVisibility(R.id.w_beam, View.GONE);
         }
-        v.setTextViewText(R.id.w_empty, "tr".equals(d.lang) ? "Bu para biriminde borç yok"
-                : "tk".equals(d.lang) ? "Bu pul birliginde bergi ýok" : "No debts in this currency");
+        v.setTextViewText(R.id.w_empty, acc
+                ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
+                : word(d.lang, "No debts in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok"));
 
-        // Scrolling list of people.
+        // Scrolling list.
         Intent svc = new Intent(c, HasapWidgetService.class);
         svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
         v.setRemoteAdapter(R.id.w_list, svc);
         v.setEmptyView(R.id.w_list, R.id.w_empty);
 
-        Intent open = new Intent(c, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 1, open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        int flags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP;
+        Intent open = new Intent(c, MainActivity.class).setFlags(flags);
+        PendingIntent openApp = PendingIntent.getActivity(c, 1, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        v.setOnClickPendingIntent(R.id.w_title, openApp);
+        v.setOnClickPendingIntent(R.id.w_net, openApp);
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, 2, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
 
-        Intent cycle = new Intent(c, HasapWidget.class).setAction(ACTION_CUR);
-        v.setOnClickPendingIntent(R.id.w_cur, PendingIntent.getBroadcast(c, 3, cycle,
+        Intent add = new Intent(c, MainActivity.class).setFlags(flags)
+                .setAction("app.tally.wallet.ADD_" + d.tab).putExtra("add", d.tab);
+        v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 4, add,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return v;
     }

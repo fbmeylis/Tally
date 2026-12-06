@@ -3,14 +3,27 @@
     android:id="@+id/w_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
+
+    <TextView
+        android:id="@+id/w_av"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/widget_av"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/w_fg"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/w_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginLeft="10dp"
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"

@@ -762,6 +762,9 @@ window.onBack=function(){
   if(ui.person){ ui.person=null; show(); return true; }
   return false;
 };
+function openAdd(tab){
+  ui.tab = tab==='fam'||tab==='acc' ? tab : 'main'; ui.person=null; show(); addSheet(null);
+}
 function openPerson(id){
   var p=find(id); if(!p) return;
   if(ui.sheet) closeSheet();
@@ -784,6 +787,7 @@ window.onNative=function(ev,payload){
   if(ev==='toast'){ var k='n_'+payload; toast(L.en[k]?t(k):payload); if(ui.sheet==='auto') autoSheet(); }
   else if(ev==='auto'){ if(ui.sheet==='auto') autoSheet(); }
   else if(ev==='person'){ openPerson(payload); }
+  else if(ev==='add'){ openAdd(payload); }
   else if(ev==='proposal'){ onProposal(payload); }
   else if(ev==='rates'){ if(payload && setRates(payload) && !ui.person) renderHome(); }
   else if(ev==='contact'){ var f=$('fName'), cn=payload, cp='';
@@ -804,6 +808,7 @@ try{ if(A && A.getRates) setRates(A.getRates()); }catch(e){}
 if(!haveRates() || Date.now()-(RATES.time||0) > 12*3600*1000) refreshRates();
 applyTheme(); show();
 try{ var pp = A && A.takePendingPerson ? A.takePendingPerson() : ''; if(pp) openPerson(pp); }catch(e){}
+try{ var pa = A && A.takePendingAdd ? A.takePendingAdd() : ''; if(pa) openAdd(pa); }catch(e){}
 try{ var pr = A && A.takePendingProposal ? A.takePendingProposal() : ''; if(pr) onProposal(pr); }catch(e){}
 })();
 </script>

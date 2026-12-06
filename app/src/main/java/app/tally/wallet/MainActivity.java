@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private String pendingExport;
     private String pendingPerson;
     private String pendingProposal;
+    private String pendingAdd;
     private final Object fileLock = new Object();
 
     @Override
@@ -58,6 +59,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         pendingPerson = takePerson(getIntent());
         pendingProposal = takeProposal(getIntent());
+        pendingAdd = takeAdd(getIntent());
+        HasapWidget.updateAll(getApplicationContext());
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -86,6 +89,16 @@ public class MainActivity extends Activity {
         return id;
     }
 
+    /** The widget's "+" button: which section to open the add form in. */
+    private static String takeAdd(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+        String tab = intent.getStringExtra("add");
+        intent.removeExtra("add");
+        return tab;
+    }
+
     /** An entry sent back from a shared page, arriving as hasap://add?d=... */
     private static String takeProposal(Intent intent) {
         if (intent == null) {
@@ -108,6 +121,10 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        String addTab = takeAdd(intent);
+        if (addTab != null) {
+            emit("add", addTab);
+        }
         String proposal = takeProposal(intent);
         if (proposal != null) {
             emit("proposal", proposal);
@@ -362,6 +379,14 @@ public class MainActivity extends Activity {
             String id = pendingPerson;
             pendingPerson = null;
             return id == null ? "" : id;
+        }
+
+        /** Section to open the add form in, if the widget's "+" started the app. */
+        @JavascriptInterface
+        public String takePendingAdd() {
+            String tab = pendingAdd;
+            pendingAdd = null;
+            return tab == null ? "" : tab;
         }
 
         /** An entry link the app was opened with, if any. */

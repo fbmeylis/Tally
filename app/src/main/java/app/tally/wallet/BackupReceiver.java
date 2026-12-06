@@ -12,6 +12,7 @@ public class BackupReceiver extends BroadcastReceiver {
         final Context app = context.getApplicationContext();
         if (intent == null || !Backup.ACTION.equals(intent.getAction())) {
             Backup.schedule(app);
+            HasapWidget.updateAll(app);   // after a restart or an app update
             return;
         }
         final PendingResult pending = goAsync();
