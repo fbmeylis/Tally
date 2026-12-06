@@ -25,7 +25,7 @@ import java.util.Locale;
 
 /**
  * Home screen widget: net balance, owed against owe, and a scrolling list of
- * everyone on the People tab (Family is left out). Tapping the currency chip
+ * everyone on the People tab (Family and Accounts are left out). Tapping the currency chip
  * switches currency, and debts in other currencies are converted into it with
  * the last downloaded exchange rates.
  */
@@ -172,7 +172,7 @@ public class HasapWidget extends AppWidgetProvider {
                 addOnce(out.currencies, def);
                 for (int i = 0; people != null && i < people.length(); i++) {
                     JSONObject p = people.getJSONObject(i);
-                    if (p.optBoolean("fam", false)) {
+                    if (p.optBoolean("fam", false) || p.optBoolean("acc", false)) {
                         continue;
                     }
                     JSONArray es = p.optJSONArray("entries");
@@ -191,7 +191,7 @@ public class HasapWidget extends AppWidgetProvider {
                 double rTo = rate(out.cur, rates, tmt);
                 for (int i = 0; people != null && i < people.length(); i++) {
                     JSONObject p = people.getJSONObject(i);
-                    if (p.optBoolean("fam", false)) {
+                    if (p.optBoolean("fam", false) || p.optBoolean("acc", false)) {
                         continue;
                     }
                     JSONArray es = p.optJSONArray("entries");

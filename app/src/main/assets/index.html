@@ -145,7 +145,7 @@ input{-webkit-user-select:text;user-select:text}
     <div class="brand">Hasap</div>
     <button class="icon" id="menuBtn" aria-label="Menu">&#8943;</button>
   </div>
-  <div class="seg tabs" id="tabs"><button data-tab="main"></button><button data-tab="fam"></button></div>
+  <div class="seg tabs" id="tabs"><button data-tab="main"></button><button data-tab="fam"></button><button data-tab="acc"></button></div>
   <div class="curs" id="curs" hidden></div>
   <section class="hero">
     <div class="label" id="netLabel"></div>
@@ -223,11 +223,14 @@ en:{
  n_nothing_to_share:'Nothing can receive the summary',
  sOwesYou:'{n} owes you {a}', sYouOwe:'You owe {n} {a}', sAllSettled:'Everything is settled.',
  widget:'Add home screen widget', widgetS:'Balance and biggest debts on your home screen.', n_widget_manual:'Long-press your home screen, then choose Widgets > Hasap.',
+ tabAcc:'Accounts', accTotal:'Total funds', accIn:'Income', accOut:'Expenses', accBal:'balance', accAdd:'Add income or expense', accName:'Account', accNamePh:'Bank or account name', income:'Income', expense:'Expense', errAcc:'Enter an account name.',
+ emptyAcc:'No accounts yet. Tap the button below, name an account and enter your first income or expense.',
  tabMain:'People', tabFam:'Family', toFam:'Move to Family', toMain:'Move out of Family', movedFam:'Moved to Family', movedMain:'Moved to People',
  emptyFam:'Nobody in Family yet. Open a person and tap “Move to Family”, or add a debt from this tab.',
  tmtRate:'TMT rate', tmtAuto:'Automatic (official rate)', tmtHint:'How many TMT for 1 US dollar. Leave empty to use the automatic rate.',
  allCur:'All converted', rateNote:'All currencies converted at rates from {d}. Rates by ExchangeRate-API.',
  noRate:'Not included, no rate: {c}', noRates:'Exchange rates aren’t loaded yet. Connect to the internet and try again.',
+ waAdd:'Add WhatsApp number', waNum:'WhatsApp number', waHint:'With the country code, for example +48 600 000 000. Share then opens this person\u2019s WhatsApp chat with the message ready.',
  shLink:'Open the full page or add an entry', propQ:'Add entry from {n}?', propBad:'That entry link is broken', propAdded:'Entry added', share:'Share', shOwesMe:'{n} owes me {a}', shIOwe:'I owe {n} {a}', shSettled:'All settled with {n}', shHistory:'History'
 },
 tr:{
@@ -262,11 +265,14 @@ tr:{
  n_nothing_to_share:'Özeti alabilecek uygulama yok',
  sOwesYou:'{n} sana {a} borçlu', sYouOwe:'{n} kişisine {a} borçlusun', sAllSettled:'Tüm hesaplar kapalı.',
  widget:'Ana ekrana widget ekle', widgetS:'Bakiye ve en büyük borçlar ana ekranında.', n_widget_manual:'Ana ekrana uzun bas, sonra Widget’lar > Hasap’ı seç.',
+ tabAcc:'Hesaplar', accTotal:'Toplam varlık', accIn:'Gelir', accOut:'Gider', accBal:'bakiye', accAdd:'Gelir ya da gider ekle', accName:'Hesap', accNamePh:'Banka ya da hesap adı', income:'Gelir', expense:'Gider', errAcc:'Bir hesap adı yaz.',
+ emptyAcc:'Henüz hesap yok. Aşağıdaki düğmeye dokun, hesaba ad ver ve ilk gelirini ya da giderini gir.',
  tabMain:'Kişiler', tabFam:'Aile', toFam:'Aileye taşı', toMain:'Aileden çıkar', movedFam:'Aileye taşındı', movedMain:'Kişilere taşındı',
  emptyFam:'Ailede henüz kimse yok. Bir kişiyi açıp “Aileye taşı”ya dokun ya da bu sekmeden borç ekle.',
  tmtRate:'TMT kuru', tmtAuto:'Otomatik (resmi kur)', tmtHint:'1 ABD doları kaç TMT eder. Otomatik kur için boş bırak.',
  allCur:'Hepsi çevrilmiş', rateNote:'Tüm para birimleri {d} tarihli kurlarla çevrildi. Kurlar: ExchangeRate-API.',
  noRate:'Dahil değil, kur yok: {c}', noRates:'Döviz kurları henüz yüklenmedi. İnternete bağlanıp tekrar dene.',
+ waAdd:'WhatsApp numarası ekle', waNum:'WhatsApp numarası', waHint:'Ülke koduyla, örneğin +90 555 000 00 00. Paylaş, bu kişinin WhatsApp sohbetini mesaj hazır şekilde açar.',
  shLink:'Tam sayfayı aç ya da kayıt ekle', propQ:'{n} kişisinden gelen kayıt eklensin mi?', propBad:'Bu kayıt bağlantısı bozuk', propAdded:'Kayıt eklendi', share:'Paylaş', shOwesMe:'{n} bana {a} borçlu', shIOwe:'{n} kişisine {a} borçluyum', shSettled:'{n} ile hesap kapalı', shHistory:'Geçmiş'
 },
 tk:{
@@ -302,7 +308,10 @@ tk:{
  sOwesYou:'{n} saňa {a} bergili', sYouOwe:'{n} — sen oňa {a} bergili', sAllSettled:'Ähli hasaplar ýapyk.',
  allCur:'Hemmesi öwrülen', rateNote:'Ähli pul birlikleri {d} senesindäki kurslar bilen öwrüldi. Kurslar: ExchangeRate-API.',
  noRate:'Goşulmadyk, kurs ýok: {c}', noRates:'Walýuta kurslary entek ýüklenmedi. Internede birigip, gaýtadan synanyş.',
+ waAdd:'WhatsApp belgisini goş', waNum:'WhatsApp belgisi', waHint:'Ýurt kody bilen, meselem +993 61 000000. Paýlaş bu adamyň WhatsApp söhbetdeşligini taýýar habar bilen açýar.',
  shLink:'Doly sahypany aç ýa-da ýazgy goş', propQ:'{n} iberen ýazgy goşulsynmy?', propBad:'Bu ýazgy baglanyşygy bozuk', propAdded:'Ýazgy goşuldy', share:'Paýlaş', shOwesMe:'{n} maňa {a} bergili', shIOwe:'{n} — men oňa {a} bergili', shSettled:'{n} bilen hasap ýapyk', shHistory:'Taryh',
+ tabAcc:'Hasaplar', accTotal:'Jemi serişde', accIn:'Girdeji', accOut:'Çykdajy', accBal:'galyndy', accAdd:'Girdeji ýa-da çykdajy goş', accName:'Hasap', accNamePh:'Bank ýa-da hasap ady', income:'Girdeji', expense:'Çykdajy', errAcc:'Hasabyň adyny ýaz.',
+ emptyAcc:'Entek hasap ýok. Aşakdaky düwmä bas, hasaba at ber we ilkinji girdejiňi ýa-da çykdajyňy ýaz.',
  tabMain:'Adamlar', tabFam:'Maşgala', toFam:'Maşgala geçir', toMain:'Maşgaladan çykar', movedFam:'Maşgala geçirildi', movedMain:'Adamlara geçirildi',
  emptyFam:'Maşgalada entek hiç kim ýok. Bir adamy açyp “Maşgala geçir” düwmesine bas ýa-da şu goýmadan bergi goş.',
  tmtRate:'TMT kursy', tmtAuto:'Awtomatik (resmi kurs)', tmtHint:'1 ABŞ dollary näçe TMT. Awtomatik kurs üçin boş goý.',
@@ -326,7 +335,7 @@ function clean(d){
   return {currency:def, lang:d.lang==='tr'||d.lang==='en'||d.lang==='tk'?d.lang:null,
     theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv,
     tmt: typeof d.tmt==='number' && d.tmt>0 && isFinite(d.tmt) ? d.tmt : null,
-    people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam,
+    people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam, acc:!!p.acc, phone:typeof p.phone==='string'?p.phone.slice(0,24):'',
       entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def),
         note:typeof e.note==='string'?e.note.slice(0,120):'', date:typeof e.date==='number'?e.date:Date.now()};})};})};
 }
@@ -346,7 +355,11 @@ function pcurs(p){var o=[];p.entries.forEach(function(e){if(o.indexOf(e.cur)<0)o
 function usedCurs(){var o=[];S.people.forEach(function(p){pcurs(p).forEach(function(c){if(o.indexOf(c)<0)o.push(c);});});
   var i=o.indexOf(S.currency); if(i>0){o.splice(i,1);o.unshift(S.currency);} return o.length?o:[S.currency];}
 function find(id){for(var i=0;i<S.people.length;i++)if(S.people[i].id===id)return S.people[i];return null;}
-function byName(n){n=n.trim().toLowerCase();for(var i=0;i<S.people.length;i++)if(S.people[i].name.trim().toLowerCase()===n)return S.people[i];return null;}
+function byName(n,acc){n=n.trim().toLowerCase();for(var i=0;i<S.people.length;i++)if(!!S.people[i].acc===!!acc && S.people[i].name.trim().toLowerCase()===n)return S.people[i];return null;}
+/* Income and expenses of one account in one currency (other currencies only when converting). */
+function flows(p,to,conv){ var inc=0,exp=0,rt=rate(to);
+  p.entries.forEach(function(e){ var a=e.amount; if(e.cur!==to){ if(!conv) return; var rf=rate(e.cur); if(!rf||!rt) return; a=a/rf*rt; } if(a>0) inc+=a; else exp-=a; });
+  return [inc,exp]; }
 
 /* ---------- exchange rates ---------- */
 function code(c){ if(CODES[c]) return CODES[c]; var u=String(c).toUpperCase(); return /^[A-Z]{3}$/.test(u)?u:null; }
@@ -406,11 +419,16 @@ function applyTheme(){
 /* ---------- home ---------- */
 function countTo(el,to,cu){
   var from = ui.shownNet; ui.shownNet = to;
+  var tok = ui.animTok = (ui.animTok||0)+1;          /* a newer call cancels an older animation */
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(from===to || still || el.dataset.cu!==cu){ el.dataset.cu=cu; el.textContent=signed(to,cu); return; }
   var t0=null;
-  (function step(ts){ if(t0===null)t0=ts; var k=Math.min(1,(ts-t0)/450); k=1-Math.pow(1-k,3);
-    el.textContent=signed(Math.round(from+(to-from)*k),cu); if(k<1 && ui.shownNet===to) requestAnimationFrame(step); else el.textContent=signed(ui.shownNet,cu);
+  (function step(ts){
+    if(tok!==ui.animTok) return;
+    if(t0===null) t0=ts;
+    var k=Math.min(1,(ts-t0)/450); k=1-Math.pow(1-k,3);
+    if(k<1){ el.textContent=signed(Math.round(from+(to-from)*k),cu); requestAnimationFrame(step); }
+    else el.textContent=signed(to,cu);
   })(performance.now());
 }
 function renderHome(){
@@ -424,8 +442,9 @@ function renderHome(){
   $('curs').innerHTML = (showConv?'<button class="pill" id="convBtn" aria-pressed="'+conv+'">≈ '+esc(t('allCur'))+'</button>':'')+
     curs.map(function(c){return '<button class="pill" data-cur="'+esc(c)+'" aria-pressed="'+(c===cu)+'">'+esc(c)+'</button>';}).join('');
 
-  var pool = S.people.filter(function(p){return !!p.fam === (ui.tab==='fam');});
-  [].forEach.call($('tabs').children,function(b){b.textContent=t(b.dataset.tab==='fam'?'tabFam':'tabMain');b.setAttribute('aria-pressed',String(b.dataset.tab===ui.tab));});
+  var isAcc = ui.tab==='acc';
+  var pool = S.people.filter(function(p){return isAcc ? !!p.acc : (!p.acc && !!p.fam === (ui.tab==='fam'));});
+  [].forEach.call($('tabs').children,function(b){b.textContent=t({main:'tabMain',fam:'tabFam',acc:'tabAcc'}[b.dataset.tab]);b.setAttribute('aria-pressed',String(b.dataset.tab===ui.tab));});
   var rows = conv
     ? pool.map(function(p){return {p:p,b:convBal(p,cu,missing)};})
     : pool.filter(function(p){return !p.entries.length || pcurs(p).indexOf(cu)>=0;}).map(function(p){return {p:p,b:bal(p,cu)};});
@@ -434,19 +453,21 @@ function renderHome(){
   var tin=0,tout=0;
   rows.forEach(function(r){ if(r.b>0) tin+=r.b; else tout-=r.b; });
   var net = tin-tout;
+  if(isAcc){ tin=0; tout=0; pool.forEach(function(p){ var f=flows(p,cu,conv); tin+=f[0]; tout+=f[1]; }); tin=Math.round(tin); tout=Math.round(tout); }
   countTo($('net'),net,cu);
-  $('netLabel').textContent = net>0 ? t('netIn') : net<0 ? t('netOut') : t('net');
-  $('lblIn').textContent=t('owed'); $('lblOut').textContent=t('owe');
+  $('netLabel').textContent = isAcc ? t('accTotal') : net>0 ? t('netIn') : net<0 ? t('netOut') : t('net');
+  $('lblIn').textContent=t(isAcc?'accIn':'owed'); $('lblOut').textContent=t(isAcc?'accOut':'owe');
   $('totIn').textContent = money(tin,cu);
   $('totOut').textContent = money(tout,cu);
   $('beamIn').style.flexGrow = tin; $('beamOut').style.flexGrow = tout;
-  $('fab').textContent = '+ '+t('add');
+  $('fab').textContent = '+ '+t(isAcc?'accAdd':'add');
+  $('filter').style.visibility = isAcc?'hidden':'';
 
   var names={all:'fAll','in':'fIn',out:'fOut'};
   [].forEach.call($('filter').children,function(b){b.textContent=t(names[b.dataset.f]);b.setAttribute('aria-pressed', String(b.dataset.f===ui.filter));});
   $('sortBtn').textContent = ui.desc ? t('sortD')+' ↓' : t('sortA')+' ↑';
 
-  var shown = rows.filter(function(r){return ui.filter==='all' || (ui.filter==='in'?r.b>0:r.b<0);});
+  var shown = rows.filter(function(r){return isAcc || ui.filter==='all' || (ui.filter==='in'?r.b>0:r.b<0);});
   shown.sort(function(a,b){
     var az=a.b===0, bz=b.b===0;
     if(az!==bz) return az?1:-1;                       /* settled people always last */
@@ -457,7 +478,7 @@ function renderHome(){
 
   $('list').innerHTML = shown.map(function(r,i){
     var w = max ? Math.max(2,Math.round(Math.abs(r.b)/max*100)) : 0;
-    var sub = r.b>0?t('owesYou'):r.b<0?t('youOwe'):t('settled');
+    var sub = isAcc?t('accBal'):r.b>0?t('owesYou'):r.b<0?t('youOwe'):t('settled');
     return '<li style="animation-delay:'+Math.min(i,8)*35+'ms"><button class="row" data-id="'+esc(r.p.id)+'">'+
       '<span class="av">'+esc(initials(r.p.name))+'</span>'+
       '<span class="who"><span class="name">'+esc(r.p.name)+'</span><span class="sub">'+esc(sub)+'</span></span>'+
@@ -468,7 +489,7 @@ function renderHome(){
 
   var e = $('empty');
   e.hidden = shown.length>0;
-  if(!shown.length) e.textContent = !pool.length ? t(ui.tab==='fam'?'emptyFam':'empty0') : ui.filter==='out' ? t('emptyOut') : t('emptyIn');
+  if(!shown.length) e.textContent = !pool.length ? t(isAcc?'emptyAcc':ui.tab==='fam'?'emptyFam':'empty0') : ui.filter==='out' ? t('emptyOut') : t('emptyIn');
 }
 
 /* ---------- person ---------- */
@@ -481,19 +502,20 @@ function renderDetail(){
   $('detail').innerHTML =
     '<div class="top"><button class="back" id="backBtn">‹ '+esc(t('back'))+'</button>'+
       (A&&A.shareText?'<button class="back" id="shareBtn" style="padding-right:0">'+esc(t('share'))+' ↗</button>':'')+'</div>'+
-    '<div class="dname">'+esc(p.name)+'</div>'+(p.fam?'<div class="tag">'+esc(t('tabFam'))+'</div>':'')+
+    '<div class="dname">'+esc(p.name)+'</div>'+(p.acc?'<div class="tag">'+esc(t('tabAcc'))+'</div>':p.fam?'<div class="tag">'+esc(t('tabFam'))+'</div>':'')+
     cs.map(function(c){ var b=bal(p,c);
-      return '<div class="label">'+esc(b>0?t('owesYou'):b<0?t('youOwe'):t('allSettled'))+'</div>'+
+      return '<div class="label">'+esc(p.acc?t('accBal'):b>0?t('owesYou'):b<0?t('youOwe'):t('allSettled'))+'</div>'+
              '<div class="dbal num '+cls(b)+(cs.length>1?' small':'')+'">'+esc(money(b,c))+'</div>';}).join('')+
     '<div class="acts"><button class="btn primary" id="addHere">'+esc(t('addEntry'))+'</button>'+
-      (any?'<button class="btn" id="settle">'+esc(t('settle'))+'</button>':'')+'</div>'+
+      (any&&!p.acc?'<button class="btn" id="settle">'+esc(t('settle'))+'</button>':'')+'</div>'+
     '<div class="label">'+esc(t('history'))+'</div>'+
     (entries.length?entries.map(function(e){
-      var tx = e.note || (e.amount>0?t('entIn'):t('entOut'));
+      var tx = e.note || (p.acc ? (e.amount>0?t('income'):t('expense')) : (e.amount>0?t('entIn'):t('entOut')));
       return '<button class="entry" data-e="'+esc(e.id)+'"><span class="who"><span class="name">'+esc(tx)+
         '</span><span class="sub">'+esc(day(e.date))+'</span></span><span class="amt num '+cls(e.amount)+'">'+esc(signed(e.amount,e.cur))+'</span></button>';
     }).join(''):'<div class="empty">'+esc(t('noEntries'))+'</div>')+
-    '<button class="link" id="famBtn" style="display:block">'+esc(t(p.fam?'toMain':'toFam'))+'</button>'+
+    (p.acc?'<div style="height:16px"></div>':'<button class="link" id="waBtn" style="display:block;padding-bottom:0">'+esc(p.phone?'WhatsApp: '+p.phone:t('waAdd'))+'</button>'+
+      '<button class="link" id="famBtn" style="display:block">'+esc(t(p.fam?'toMain':'toFam'))+'</button>')+
     '<button class="link" id="removePerson" style="padding-top:0">'+esc(t('remove',{n:p.name}))+'</button>';
 }
 
@@ -520,42 +542,46 @@ function press(group,btn){[].forEach.call(group.children,function(x){x.setAttrib
 
 function addSheet(personId){
   var p = personId ? find(personId) : null;
-  var recent = S.people.slice(0,6);
+  var isAcc = p ? !!p.acc : ui.tab==='acc';
+  var recent = S.people.filter(function(x){return !!x.acc===isAcc;}).slice(0,6);
   var pre = (!p && ui.cur) ? ui.cur : S.currency;
   var opts = [pre,S.currency].concat(usedCurs(),COMMON).filter(function(c,i,a){return a.indexOf(c)===i;}).slice(0,7);
   openSheet('add',
-    '<h2>'+esc(p?t('newFor',{n:p.name}):t('add'))+'</h2>'+
+    '<h2>'+esc(p?t('newFor',{n:p.name}):t(isAcc?'accAdd':'add'))+'</h2>'+
     (p?'':
-      '<label class="field"><span>'+esc(t('who'))+'</span><div class="inline">'+
-      '<input id="fName" type="text" autocomplete="off" autocapitalize="words" placeholder="'+esc(t('name'))+'" maxlength="80">'+
-      (A?'<button class="btn" id="pick" type="button">'+esc(t('contacts'))+'</button>':'')+'</div></label>'+
+      '<label class="field"><span>'+esc(t(isAcc?'accName':'who'))+'</span><div class="inline">'+
+      '<input id="fName" type="text" autocomplete="off" autocapitalize="words" placeholder="'+esc(t(isAcc?'accNamePh':'name'))+'" maxlength="80">'+
+      (A&&!isAcc?'<button class="btn" id="pick" type="button">'+esc(t('contacts'))+'</button>':'')+'</div></label>'+
       (recent.length?'<div class="chips">'+recent.map(function(r){return '<button type="button" data-n="'+esc(r.name)+'">'+esc(r.name)+'</button>';}).join('')+'</div>':''))+
-    '<div class="dir" id="fDir"><button type="button" data-d="1" aria-pressed="true">'+esc(t('theyOwe'))+'</button>'+
-      '<button type="button" data-d="-1" aria-pressed="false">'+esc(t('iOwe'))+'</button></div>'+
+    '<div class="dir" id="fDir"><button type="button" data-d="1" aria-pressed="true">'+esc(t(isAcc?'income':'theyOwe'))+'</button>'+
+      '<button type="button" data-d="-1" aria-pressed="false">'+esc(t(isAcc?'expense':'iOwe'))+'</button></div>'+
     '<label class="field"><span>'+esc(t('amount'))+'</span><input id="fAmt" class="num" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>'+
     '<div class="field"><span>'+esc(t('currency'))+'</span></div>'+
     '<div class="chips" id="fCur">'+opts.map(function(c){return '<button type="button" data-fc="'+esc(c)+'" aria-pressed="'+(c===pre)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
     '<label class="field"><span>'+esc(t('note'))+'</span><input id="fNote" type="text" autocomplete="off" placeholder="'+esc(t('notePh'))+'" maxlength="120"></label>'+
     '<div class="err" id="fErr"></div>'+
-    '<button class="btn primary" id="fSave" style="width:100%" data-p="'+esc(personId||'')+'">'+esc(t('save'))+'</button>');
+    '<button class="btn primary" id="fSave" style="width:100%" data-acc="'+(isAcc?'1':'0')+'" data-p="'+esc(personId||'')+'">'+esc(t('save'))+'</button>');
 }
 function saveEntry(){
   var pid = $('fSave').dataset.p, p = pid ? find(pid) : null, name = '';
   if(!p){
     name = $('fName').value.trim();
-    if(!name){ $('fErr').textContent=t('errName'); return; }
+    if(!name){ $('fErr').textContent=t($('fSave').dataset.acc==='1'?'errAcc':'errName'); return; }
   }
   var amt = parseAmount($('fAmt').value);
   if(!amt){ $('fErr').textContent=t('errAmt'); return; }
   if(!p){
-    p = byName(name);
-    if(!p){ p={id:uid(),name:name,fam:ui.tab==='fam'&&!ui.person,entries:[]}; S.people.push(p); }
+    var asAcc = $('fSave').dataset.acc==='1';
+    p = byName(name,asAcc);
+    var fn=$('fName'), ph=(!asAcc && fn.dataset.phone && fn.dataset.pname===name) ? fn.dataset.phone : '';
+    if(p && ph && !p.phone) p.phone=ph;
+    if(!p){ p={id:uid(),name:name,acc:asAcc,phone:ph,fam:!asAcc&&ui.tab==='fam'&&!ui.person,entries:[]}; S.people.push(p); }
   }
   var dir = $('fDir').querySelector('[aria-pressed="true"]').dataset.d==='1'?1:-1;
   var cb = $('fCur').querySelector('[aria-pressed="true"]'), cu = cb ? cb.dataset.fc : S.currency;
   p.entries.push({id:uid(),amount:dir*amt,cur:cu,note:$('fNote').value.trim(),date:Date.now()});
   ui.cur = cu;
-  if(!ui.person) ui.tab = p.fam?'fam':'main';
+  if(!ui.person) ui.tab = p.acc?'acc':p.fam?'fam':'main';
   persist(); closeSheet(); show();
 }
 function confirmSheet(title,text,label,fn,cls){
@@ -636,7 +662,7 @@ function personText(p){
 function summaryText(){
   var out=[];
   usedCurs().forEach(function(cu){
-    var rows=S.people.map(function(p){return {n:p.name,b:bal(p,cu)};}).filter(function(r){return r.b!==0;})
+    var rows=S.people.filter(function(p){return !p.acc;}).map(function(p){return {n:p.name,b:bal(p,cu)};}).filter(function(r){return r.b!==0;})
       .sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b);});
     if(!rows.length) return;
     var tin=0,tout=0; rows.forEach(function(r){if(r.b>0)tin+=r.b;else tout-=r.b;});
@@ -668,7 +694,15 @@ $('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.d
 $('detail').onclick=function(e){
   var el=e.target, p=find(ui.person); if(!p) return;
   if(el.closest('#backBtn')){ ui.person=null; show(); }
-  else if(el.closest('#shareBtn')){ try{A.shareText('Hasap – '+p.name, personText(p));}catch(x){} }
+  else if(el.closest('#shareBtn')){ try{
+      if(p.phone && !p.acc && A.shareWhatsApp) A.shareWhatsApp(p.phone, 'Hasap – '+p.name, personText(p));
+      else A.shareText('Hasap – '+p.name, personText(p));
+    }catch(x){} }
+  else if(el.closest('#waBtn')){
+    openSheet('wa','<h2>'+esc(t('waNum'))+'</h2><label class="field"><span>'+esc(p.name)+'</span>'+
+      '<input id="waIn" type="tel" autocomplete="off" maxlength="24" placeholder="+48 600 000 000" value="'+esc(p.phone||'')+'"></label>'+
+      '<p class="note">'+esc(t('waHint'))+'</p><button class="btn primary" id="waSave" style="width:100%">'+esc(t('save'))+'</button>');
+  }
   else if(el.closest('#addHere')) addSheet(p.id);
   else if(el.closest('#settle')){
     confirmSheet(t('settleQ',{n:p.name}), t('settleT'), t('settleY'), function(){
@@ -704,6 +738,7 @@ $('sheet').onclick=function(e){
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
   else if(b.id==='mAuto') autoSheet();
   else if(b.id==='mTmt') tmtSheet();
+  else if(b.id==='waSave'){ var wp=find(ui.person); if(wp){ wp.phone=$('waIn').value.trim().slice(0,24); persist(); } closeSheet(); show(); }
   else if(b.id==='mWidget'){ closeSheet(); A.addWidget(); }
   else if(b.id==='tmtSave'){
     var raw=$('tmt').value.replace(/\s/g,'').replace(',','.'), v=parseFloat(raw);
@@ -730,7 +765,7 @@ window.onBack=function(){
 function openPerson(id){
   var p=find(id); if(!p) return;
   if(ui.sheet) closeSheet();
-  ui.tab = p.fam?'fam':'main'; ui.person = p.id; show(); window.scrollTo(0,0);
+  ui.tab = p.acc?'acc':p.fam?'fam':'main'; ui.person = p.id; show(); window.scrollTo(0,0);
 }
 /* An entry the other person filled in on their shared page and sent back. Nothing is added until confirmed. */
 function onProposal(raw){
@@ -738,7 +773,7 @@ function onProposal(raw){
   try{ var h=String(raw).replace(/-/g,'+').replace(/_/g,'/'); while(h.length%4) h+='='; d=JSON.parse(decodeURIComponent(escape(atob(h)))); }catch(e){}
   if(!d || d.k!=='p' || typeof d.a!=='number' || !isFinite(d.a) || !Math.round(d.a)){ toast(t('propBad')); return; }
   var amt=Math.round(d.a), cu=cur1(d.c,S.currency), nm=(String(d.n||'').trim().slice(0,80))||'?', note=String(d.o||'').trim().slice(0,100);
-  var p=find(String(d.i||''))||byName(nm), who=p?p.name:nm;
+  var p=find(String(d.i||''))||byName(nm,false), who=p?p.name:nm;
   confirmSheet(t('propQ',{n:nm}), who+' \u00b7 '+signed(amt,cu)+(note?' \u00b7 '+note:''), t('addEntry'), function(){
     if(!p){ p={id:uid(),name:nm,fam:false,entries:[]}; S.people.push(p); }
     p.entries.push({id:uid(),amount:amt,cur:cu,note:(note?note+' ':'')+'('+nm+')',date:Date.now()});
@@ -751,7 +786,9 @@ window.onNative=function(ev,payload){
   else if(ev==='person'){ openPerson(payload); }
   else if(ev==='proposal'){ onProposal(payload); }
   else if(ev==='rates'){ if(payload && setRates(payload) && !ui.person) renderHome(); }
-  else if(ev==='contact'){ var f=$('fName'); if(f){ f.value=payload; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
+  else if(ev==='contact'){ var f=$('fName'), cn=payload, cp='';
+    try{ var cj=JSON.parse(payload); if(cj && typeof cj.name==='string'){ cn=cj.name; cp=String(cj.phone||''); } }catch(x){}
+    if(f){ f.value=cn; f.dataset.phone=cp; f.dataset.pname=cn; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
   else if(ev==='imported'){
     var d=null; try{ d=JSON.parse(payload); }catch(x){}
     if(!valid(d)){ toast(t('notBackup')); return; }

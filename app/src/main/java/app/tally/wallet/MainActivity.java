@@ -206,7 +206,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void pickContact() {
-            Intent i = new Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI);
+            // Picking from the phone-number list returns the name and the chosen number,
+            // still without asking for the contacts permission.
+            Intent i = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
             launch(i, REQ_CONTACT, "no_contacts_app");
         }
 
@@ -387,6 +389,38 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Opens this person's WhatsApp chat with the text ready to send. Falls back to the share sheet. */
+        @JavascriptInterface
+        public void shareWhatsApp(final String phone, final String title, final String text) {
+            runOnUiThread(() -> {
+                String digits = phone == null ? "" : phone.replaceAll("[^0-9]", "");
+                if (digits.startsWith("00")) {
+                    digits = digits.substring(2);
+                }
+                Uri uri = Uri.parse("https://wa.me/" + digits + "?text=" + Uri.encode(text));
+                for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                    if (digits.isEmpty()) {
+                        break;
+                    }
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri).setPackage(pkg));
+                        return;
+                    } catch (Exception notInstalled) {
+                        // try the next one
+                    }
+                }
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_SUBJECT, title);
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, title));
+                } catch (Exception e) {
+                    emit("toast", "nothing_to_share");
+                }
+            });
+        }
+
         /** Opens the system share sheet with plain text (WhatsApp, SMS, email and so on). */
         @JavascriptInterface
         public void shareText(final String title, final String text) {
@@ -437,14 +471,20 @@ public class MainActivity extends Activity {
         try {
             if (requestCode == REQ_CONTACT) {
                 String name = null;
+                String phone = null;
                 try (Cursor c = getContentResolver().query(uri,
-                        new String[]{ContactsContract.Contacts.DISPLAY_NAME}, null, null, null)) {
+                        new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                                ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
                     if (c != null && c.moveToFirst()) {
                         name = c.getString(0);
+                        phone = c.getString(1);
                     }
                 }
                 if (name != null && !name.trim().isEmpty()) {
-                    emit("contact", name.trim());
+                    JSONObject o = new JSONObject();
+                    o.put("name", name.trim());
+                    o.put("phone", phone == null ? "" : phone.trim());
+                    emit("contact", o.toString());
                 } else {
                     emit("toast", "no_name");
                 }

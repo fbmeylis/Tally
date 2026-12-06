@@ -6,6 +6,8 @@
 
     <queries>
         <package android:name="com.google.android.keep" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 
     <application
