@@ -649,6 +649,30 @@ function personLink(p){
   var b=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return SHARE_URL+'#'+b;
 }
+/* WhatsApp numbers come from the phone's contacts: looked up by name when Android allows it,
+   otherwise chosen once in the contact picker. */
+function lookupPhone(p){
+  if(p.acc || p.phone || !A || !A.findPhone) return false;
+  var ph=''; try{ ph=A.findPhone(p.name)||''; }catch(e){}
+  if(ph){ p.phone=ph.slice(0,24); return true; }
+  return false;
+}
+function fillPhones(){
+  var canRead=false; try{ canRead = !!(A && A.canReadContacts && A.canReadContacts()); }catch(e){}
+  if(!canRead) return;
+  var changed=false; S.people.forEach(function(p){ if(lookupPhone(p)) changed=true; });
+  if(changed) persist();
+}
+function sharePerson(p){
+  var title='Hasap – '+p.name, text=personText(p);
+  if(p.acc || !A.shareWhatsApp){ A.shareText(title,text); return; }
+  if(!p.phone && lookupPhone(p)){ persist(); renderDetail(); }
+  if(p.phone){ A.shareWhatsApp(p.phone,title,text); return; }
+  ui.wantPhone=p.id;
+  var canRead=true; try{ canRead = !A.canReadContacts || A.canReadContacts(); }catch(e){}
+  if(!canRead && !ui.askedContacts && A.requestContacts){ ui.askedContacts=true; A.requestContacts(); return; }
+  A.pickContact();                       /* not found by name: choose the contact once */
+}
 function personText(p){
   /* Short on purpose: name, total per currency (+ they owe me, − I owe them), then the history. */
   var out=[p.name], cs=pcurs(p);
@@ -694,10 +718,7 @@ $('list').onclick=function(e){var r=e.target.closest('.row');if(r){ui.person=r.d
 $('detail').onclick=function(e){
   var el=e.target, p=find(ui.person); if(!p) return;
   if(el.closest('#backBtn')){ ui.person=null; show(); }
-  else if(el.closest('#shareBtn')){ try{
-      if(p.phone && !p.acc && A.shareWhatsApp) A.shareWhatsApp(p.phone, 'Hasap – '+p.name, personText(p));
-      else A.shareText('Hasap – '+p.name, personText(p));
-    }catch(x){} }
+  else if(el.closest('#shareBtn')){ try{ sharePerson(p); }catch(x){} }
   else if(el.closest('#waBtn')){
     openSheet('wa','<h2>'+esc(t('waNum'))+'</h2><label class="field"><span>'+esc(p.name)+'</span>'+
       '<input id="waIn" type="tel" autocomplete="off" maxlength="24" placeholder="+48 600 000 000" value="'+esc(p.phone||'')+'"></label>'+
@@ -790,9 +811,18 @@ window.onNative=function(ev,payload){
   else if(ev==='add'){ openAdd(payload); }
   else if(ev==='proposal'){ onProposal(payload); }
   else if(ev==='rates'){ if(payload && setRates(payload) && !ui.person) renderHome(); }
+  else if(ev==='contacts'){                       /* answer to the contacts permission question */
+    var wp=find(ui.wantPhone||'');
+    if(payload==='1') fillPhones();
+    if(wp){ if(wp.phone){ ui.wantPhone=null; if(ui.person===wp.id) renderDetail(); A.shareWhatsApp(wp.phone,'Hasap – '+wp.name,personText(wp)); } else A.pickContact(); }
+  }
   else if(ev==='contact'){ var f=$('fName'), cn=payload, cp='';
     try{ var cj=JSON.parse(payload); if(cj && typeof cj.name==='string'){ cn=cj.name; cp=String(cj.phone||''); } }catch(x){}
-    if(f){ f.value=cn; f.dataset.phone=cp; f.dataset.pname=cn; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
+    if(ui.sheet!=='add' && ui.wantPhone){           /* number picked for an existing person, then share */
+      var sp=find(ui.wantPhone); ui.wantPhone=null;
+      if(sp && cp){ sp.phone=cp.slice(0,24); persist(); if(ui.person===sp.id) renderDetail(); A.shareWhatsApp(sp.phone,'Hasap – '+sp.name,personText(sp)); }
+    }
+    else if(f){ f.value=cn; f.dataset.phone=cp; f.dataset.pname=cn; $('fErr').textContent=''; var a=$('fAmt'); if(a) a.focus(); } }
   else if(ev==='imported'){
     var d=null; try{ d=JSON.parse(payload); }catch(x){}
     if(!valid(d)){ toast(t('notBackup')); return; }
@@ -804,6 +834,7 @@ window.onNative=function(ev,payload){
 
 try{ if(A && A.getTheme) SYS = JSON.parse(A.getTheme()); else SYS.night = !!(window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches); }catch(e){}
 load();
+fillPhones();
 try{ if(A && A.getRates) setRates(A.getRates()); }catch(e){}
 if(!haveRates() || Date.now()-(RATES.time||0) > 12*3600*1000) refreshRates();
 applyTheme(); show();

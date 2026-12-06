@@ -45,8 +45,10 @@ Open this folder in Android Studio and press Run, or run
 
 ## Notes
 
-- Contacts are chosen through Android's own contact picker, so the app never reads
-  your address book. It uses the internet only to download exchange rates.
+- Contacts are chosen through Android's own contact picker, and the number
+  you pick is saved for WhatsApp sharing. For people without a saved number the
+  app asks once for the contacts permission to find the number by name. It uses
+  the internet only to download exchange rates.
 - `app/tally.keystore` signs every build with the same key, which lets a new
   build install over the old one without losing data. Its password is in
   `app/build.gradle`; replace both if you ever publish the app.

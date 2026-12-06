@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 2;
     private static final int REQ_IMPORT = 3;
     private static final int REQ_AUTOFILE = 4;
+    private static final int REQ_CONTACTS_PERMISSION = 5;
     private static final String DATA_FILE = Backup.DATA_FILE;
     private static final String KEEP = "com.google.android.keep";
 
@@ -219,6 +220,55 @@ public class MainActivity extends Activity {
                     return false;
                 }
             }
+        }
+
+        @JavascriptInterface
+        public boolean canReadContacts() {
+            return checkSelfPermission(android.Manifest.permission.READ_CONTACTS)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+
+        /** Asks once for permission to read contacts, so numbers can be found by name. */
+        @JavascriptInterface
+        public void requestContacts() {
+            runOnUiThread(() -> {
+                try {
+                    requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS},
+                            REQ_CONTACTS_PERMISSION);
+                } catch (Exception e) {
+                    emit("contacts", "0");
+                }
+            });
+        }
+
+        /** The phone number of the contact with exactly this name ("" if none or not allowed). Mobile numbers win. */
+        @JavascriptInterface
+        public String findPhone(String name) {
+            if (name == null || name.trim().isEmpty() || !canReadContacts()) {
+                return "";
+            }
+            String first = "";
+            try (Cursor c = getContentResolver().query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER,
+                            ContactsContract.CommonDataKinds.Phone.TYPE},
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " = ? COLLATE NOCASE",
+                    new String[]{name.trim()}, null)) {
+                while (c != null && c.moveToNext()) {
+                    String number = c.getString(0);
+                    if (number == null || number.trim().isEmpty()) {
+                        continue;
+                    }
+                    if (c.getInt(1) == ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE) {
+                        return number.trim();
+                    }
+                    if (first.isEmpty()) {
+                        first = number.trim();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return first;
         }
 
         @JavascriptInterface
@@ -482,6 +532,16 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CONTACTS_PERMISSION) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            emit("contacts", granted ? "1" : "0");
         }
     }
 
