@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
-/** Feeds the scrolling list inside the widget. */
+/** Feeds the scrolling list inside the widget on phones older than Android 12. */
 public class HasapWidgetService extends RemoteViewsService {
 
     @Override
@@ -39,36 +39,13 @@ public class HasapWidgetService extends RemoteViewsService {
             return d.rows.size();
         }
 
-        private static String initials(String name) {
-            String[] w = name.trim().split("\\s+");
-            StringBuilder b = new StringBuilder();
-            if (w.length > 0 && !w[0].isEmpty()) {
-                b.appendCodePoint(w[0].codePointAt(0));
-            }
-            if (w.length > 1 && !w[w.length - 1].isEmpty()) {
-                b.appendCodePoint(w[w.length - 1].codePointAt(0));
-            }
-            return b.length() == 0 ? "?" : b.toString().toUpperCase();
-        }
-
         @Override
         public RemoteViews getViewAt(int position) {
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
             HasapWidget.Data data = d;
             if (position < 0 || position >= data.rows.size()) {
-                return v;
+                return new RemoteViews(c.getPackageName(), R.layout.widget_row);
             }
-            HasapWidget.Row r = data.rows.get(position);
-            v.setTextViewText(R.id.w_av, initials(r.name));
-            v.setTextViewText(R.id.w_name, r.name);
-            String amount = "acc".equals(data.tab)
-                    ? (r.balance < 0 ? "−" : "") + HasapWidget.money(r.balance, data.cur, data.loc)
-                    : HasapWidget.signed(r.balance, data.cur, data.loc);
-            v.setTextViewText(R.id.w_amt, data.hide ? HasapWidget.MASK : amount);
-            v.setTextColor(R.id.w_amt, c.getColor(
-                    r.balance > 0 ? R.color.w_in : r.balance < 0 ? R.color.w_out : R.color.w_fg));
-            v.setOnClickFillInIntent(R.id.w_row, new Intent().putExtra("person", r.id));
-            return v;
+            return HasapWidget.row(c, data, data.rows.get(position));
         }
 
         @Override

@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -95,7 +96,9 @@ public class HasapWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         try {
             manager.updateAppWidget(ids, build(context));
-            manager.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+            if (Build.VERSION.SDK_INT < 31) {
+                manager.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+            }
         } catch (Exception ignored) {
         }
     }
@@ -112,7 +115,9 @@ public class HasapWidget extends AppWidgetProvider {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, HasapWidget.class));
             if (ids != null && ids.length > 0) {
                 m.updateAppWidget(ids, build(c));
-                m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+                if (Build.VERSION.SDK_INT < 31) {
+                    m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+                }
             }
         } catch (Exception ignored) {
         }
@@ -306,8 +311,37 @@ public class HasapWidget extends AppWidgetProvider {
 
     private static PendingIntent broadcast(Context c, int code, String what) {
         Intent i = new Intent(c, HasapWidget.class).setAction(ACTION + what);
+        // Foreground priority: without it Android may hold the tap back while the app is asleep.
+        i.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         return PendingIntent.getBroadcast(c, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static String initials(String name) {
+        String[] w = name.trim().split("\\s+");
+        StringBuilder b = new StringBuilder();
+        if (w.length > 0 && !w[0].isEmpty()) {
+            b.appendCodePoint(w[0].codePointAt(0));
+        }
+        if (w.length > 1 && !w[w.length - 1].isEmpty()) {
+            b.appendCodePoint(w[w.length - 1].codePointAt(0));
+        }
+        return b.length() == 0 ? "?" : b.toString().toUpperCase();
+    }
+
+    /** One line of the list: initials, name, amount. */
+    static RemoteViews row(Context c, Data data, Row r) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+        v.setTextViewText(R.id.w_av, initials(r.name));
+        v.setTextViewText(R.id.w_name, r.name);
+        String amount = "acc".equals(data.tab)
+                ? (r.balance < 0 ? "\u2212" : "") + money(r.balance, data.cur, data.loc)
+                : signed(r.balance, data.cur, data.loc);
+        v.setTextViewText(R.id.w_amt, data.hide ? MASK : amount);
+        v.setTextColor(R.id.w_amt, c.getColor(
+                r.balance > 0 ? R.color.w_in : r.balance < 0 ? R.color.w_out : R.color.w_fg));
+        v.setOnClickFillInIntent(R.id.w_row, new Intent().putExtra("person", r.id));
+        return v;
     }
 
     static RemoteViews build(Context c) {
@@ -354,10 +388,20 @@ public class HasapWidget extends AppWidgetProvider {
                 ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
                 : word(d.lang, "No debts in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok"));
 
-        // Scrolling list.
-        Intent svc = new Intent(c, HasapWidgetService.class);
-        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
-        v.setRemoteAdapter(R.id.w_list, svc);
+        // Scrolling list. On Android 12+ the rows travel with the rest of the widget, so the
+        // list always changes together with the totals. Older phones load them from a service.
+        if (Build.VERSION.SDK_INT >= 31) {
+            RemoteViews.RemoteCollectionItems.Builder items = new RemoteViews.RemoteCollectionItems.Builder();
+            for (int i = 0; i < d.rows.size() && i < 80; i++) {
+                items.addItem(i, row(c, d, d.rows.get(i)));
+            }
+            items.setViewTypeCount(1);
+            v.setRemoteAdapter(R.id.w_list, items.build());
+        } else {
+            Intent svc = new Intent(c, HasapWidgetService.class);
+            svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
+            v.setRemoteAdapter(R.id.w_list, svc);
+        }
         v.setEmptyView(R.id.w_list, R.id.w_empty);
 
         int flags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP;
