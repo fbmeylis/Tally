@@ -83,6 +83,9 @@ public class HasapWidget extends AppWidgetProvider {
                 sp.edit().putBoolean("w_hide", !sp.getBoolean("w_hide", false)).commit();
             } else if (what.equals("SORT")) {
                 sp.edit().putBoolean("w_asc", !sp.getBoolean("w_asc", false)).commit();
+            } else if (what.equals("TABNEXT")) {
+                String now = sp.getString("w_tab", "main");
+                sp.edit().putString("w_tab", "main".equals(now) ? "fam" : "fam".equals(now) ? "acc" : "main").commit();
             } else if (what.startsWith("TAB_")) {
                 sp.edit().putString("w_tab", what.substring(4)).commit();
             }
@@ -94,28 +97,30 @@ public class HasapWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        try {
-            manager.updateAppWidget(ids, build(context));
-            if (Build.VERSION.SDK_INT < 31) {
-                manager.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
-            }
-        } catch (Exception ignored) {
-        }
+        updateAll(context);
     }
 
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
-        onUpdate(context, manager, new int[]{id});
+        updateAll(context);
     }
 
-    /** Redraws every placed widget. Called whenever the wallet changes. */
+    /** Redraws every placed widget of all three kinds. Called whenever anything changes. */
     static void updateAll(Context c) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
-            int[] ids = m.getAppWidgetIds(new ComponentName(c, HasapWidget.class));
-            if (ids != null && ids.length > 0) {
-                m.updateAppWidget(ids, build(c));
-                if (Build.VERSION.SDK_INT < 31) {
+            Class<?>[] kinds = {HasapWidget.class, HasapWidgetSmall.class, HasapWidgetBar.class};
+            Data d = null;
+            for (int k = 0; k < kinds.length; k++) {
+                int[] ids = m.getAppWidgetIds(new ComponentName(c, kinds[k]));
+                if (ids == null || ids.length == 0) {
+                    continue;
+                }
+                if (d == null) {
+                    d = compute(c);
+                }
+                m.updateAppWidget(ids, k == 0 ? build(c, d) : k == 1 ? buildSmall(c, d) : buildBar(c, d));
+                if (k == 0 && Build.VERSION.SDK_INT < 31) {
                     m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
                 }
             }
@@ -344,9 +349,66 @@ public class HasapWidget extends AppWidgetProvider {
         return v;
     }
 
-    static RemoteViews build(Context c) {
+    private static String tabLabel(Data d) {
+        return "acc".equals(d.tab) ? word(d.lang, "Accounts", "Hesaplar", "Hasaplar")
+                : "fam".equals(d.tab) ? word(d.lang, "Family", "Aile", "Maşgala")
+                : word(d.lang, "People", "Kişiler", "Adamlar");
+    }
+
+    private static PendingIntent openApp(Context c) {
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 1, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent openAdd(Context c, Data d) {
+        Intent add = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .setAction("app.tally.wallet.ADD_" + d.tab).putExtra("add", d.tab);
+        return PendingIntent.getActivity(c, 4, add,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static String netText(Data d) {
+        return d.hide ? MASK : (d.converted ? "\u2248 " : "") + signed(d.net, d.cur, d.loc);
+    }
+
+    /** Compact square widget: one section's total. */
+    static RemoteViews buildSmall(Context c, Data d) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_small);
+        v.setTextViewText(R.id.w_tab, tabLabel(d));
+        v.setTextViewText(R.id.w_cur, d.cur);
+        v.setTextViewText(R.id.w_net, netText(d));
+        v.setTextViewText(R.id.w_in, "\u2191 " + (d.hide ? MASK : money(d.in, d.cur, d.loc)));
+        v.setTextViewText(R.id.w_out, "\u2193 " + (d.hide ? MASK : money(d.out, d.cur, d.loc)));
+        if (d.in + d.out > 0) {
+            v.setViewVisibility(R.id.w_beam, View.VISIBLE);
+            v.setProgressBar(R.id.w_beam, 1000, (int) Math.round(1000.0 * d.in / (d.in + d.out)), false);
+        } else {
+            v.setViewVisibility(R.id.w_beam, View.INVISIBLE);
+        }
+        v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
+        v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
+        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
+        return v;
+    }
+
+    /** One-line widget: total, section, currency, add. */
+    static RemoteViews buildBar(Context c, Data d) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_bar);
+        v.setTextViewText(R.id.w_tab, tabLabel(d));
+        v.setTextViewText(R.id.w_cur, d.cur);
+        v.setTextViewText(R.id.w_net, netText(d));
+        v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
+        v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
+        v.setOnClickPendingIntent(R.id.w_add, openAdd(c, d));
+        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
+        return v;
+    }
+
+    static RemoteViews build(Context c, Data d) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        Data d = compute(c);
         boolean acc = "acc".equals(d.tab);
 
         // Options row.
