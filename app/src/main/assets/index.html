@@ -182,7 +182,7 @@ input{-webkit-user-select:text;user-select:text}
 var A = window.Android || null;
 var KEY = 'tally-data';
 var COMMON = ['€','$','TMT','zł','₺'];
-var S = {currency:'zł', lang:null, theme:'system', conv:false, tmt:null, people:[]};
+var S = {currency:'zł', lang:null, theme:'system', palette:'phone', conv:false, tmt:null, people:[]};
 var RATES = null;   /* {rates:{USD:1,PLN:..}, time:ms} */
 var CODES = {'zł':'PLN','€':'EUR','$':'USD','₺':'TRY','TL':'TRY','£':'GBP','¥':'JPY','₽':'RUB','₴':'UAH','₹':'INR','₼':'AZN'};
 var ui = {tab:'main', filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
@@ -205,6 +205,7 @@ en:{
  settleQ:'Settle up with {n}?', settleT:'The balance goes to zero and the history stays.', settleY:'Mark as settled', settledNote:'Settled up',
  rmQ:'Remove {n}?', rmT:'This deletes their balance and history.', rmY:'Remove',
  delQ:'Delete this entry?', delT:'The balance will be recalculated.', delY:'Delete entry',
+ colours:'Colours', pal_phone:'Phone', pal_ocean:'Ocean', pal_sunset:'Sunset', pal_candy:'Candy', pal_lime:'Lime', pal_grape:'Grape',
  settings:'Settings', language:'Language', theme:'Theme', thSys:'System', thLight:'Light', thDark:'Dark',
  defCur:'Default currency', curHint:'Symbol or code',
  auto:'Automatic backup', autoOff:'Off', autoOn:'Every day at {t}',
@@ -247,6 +248,7 @@ tr:{
  settleQ:'{n} ile hesap kapatılsın mı?', settleT:'Bakiye sıfırlanır, geçmiş kalır.', settleY:'Kapandı olarak işaretle', settledNote:'Hesap kapatıldı',
  rmQ:'{n} silinsin mi?', rmT:'Bakiyesi ve geçmişi silinir.', rmY:'Sil',
  delQ:'Bu kayıt silinsin mi?', delT:'Bakiye yeniden hesaplanır.', delY:'Kaydı sil',
+ colours:'Renkler', pal_phone:'Telefon', pal_ocean:'Okyanus', pal_sunset:'Gün batımı', pal_candy:'Şeker', pal_lime:'Limon', pal_grape:'Üzüm',
  settings:'Ayarlar', language:'Dil', theme:'Tema', thSys:'Sistem', thLight:'Açık', thDark:'Koyu',
  defCur:'Varsayılan para birimi', curHint:'Simge ya da kod',
  auto:'Otomatik yedekleme', autoOff:'Kapalı', autoOn:'Her gün {t}',
@@ -289,6 +291,7 @@ tk:{
  settleQ:'{n} bilen hasap ýapylsynmy?', settleT:'Galyndy nola deň bolýar, taryh galýar.', settleY:'Ýapyldy diýip belle', settledNote:'Hasap ýapyldy',
  rmQ:'{n} pozulsynmy?', rmT:'Galyndysy we taryhy pozulýar.', rmY:'Poz',
  delQ:'Bu ýazgy pozulsynmy?', delT:'Galyndy täzeden hasaplanýar.', delY:'Ýazgyny poz',
+ colours:'Reňkler', pal_phone:'Telefon', pal_ocean:'Okean', pal_sunset:'Gün batyşy', pal_candy:'Süýji', pal_lime:'Laým', pal_grape:'Üzüm',
  settings:'Sazlamalar', language:'Dil', theme:'Tema', thSys:'Ulgam', thLight:'Açyk', thDark:'Garaňky',
  defCur:'Esasy pul birligi', curHint:'Nyşan ýa-da kod',
  auto:'Awtomatik ätiýaçlyk nusga', autoOff:'Öçük', autoOn:'Her gün {t}',
@@ -333,7 +336,7 @@ function valid(d){
 function clean(d){
   var def = cur1(d.currency,'zł');
   return {currency:def, lang:d.lang==='tr'||d.lang==='en'||d.lang==='tk'?d.lang:null,
-    theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv,
+    theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv, palette:PALS[d.palette]?d.palette:'phone',
     tmt: typeof d.tmt==='number' && d.tmt>0 && isFinite(d.tmt) ? d.tmt : null,
     people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam, acc:!!p.acc, phone:typeof p.phone==='string'?p.phone.slice(0,24):'',
       entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def),
@@ -402,12 +405,29 @@ function parseAmount(v){
 }
 
 /* ---------- theme ---------- */
+/* Colour sets: [light, dark]. 'phone' uses the phone's own colours instead. */
+var PALS = {
+ ocean:[{'bg':'#F2F7FB','surface':'#FFFFFF','line':'#DCE6EE','accent':'#0B6BCB','on-accent':'#FFFFFF','soft':'#CFE6FF','on-soft':'#06305E'},
+   {'bg':'#0B1218','surface':'#131C24','line':'#22303B','accent':'#7DB9FF','on-accent':'#04284F','soft':'#0F3D6E','on-soft':'#D3E8FF'}],
+ sunset:[{'bg':'#FFF6F0','surface':'#FFFFFF','line':'#F3E0D4','accent':'#E4572E','on-accent':'#FFFFFF','soft':'#FFD9C7','on-soft':'#5C1A07'},
+   {'bg':'#17100D','surface':'#211713','line':'#382822','accent':'#FF9B7A','on-accent':'#4F1404','soft':'#6E2A14','on-soft':'#FFE0D4'}],
+ candy:[{'bg':'#FFF4F9','surface':'#FFFFFF','line':'#F3DCE8','accent':'#D6297B','on-accent':'#FFFFFF','soft':'#FFD3E8','on-soft':'#5A0B32'},
+   {'bg':'#170D12','surface':'#21131A','line':'#3A2330','accent':'#FF8CC0','on-accent':'#4D0629','soft':'#6B1741','on-soft':'#FFD9EA'}],
+ lime:[{'bg':'#F6FAEE','surface':'#FFFFFF','line':'#E2EAD2','accent':'#4E8A0C','on-accent':'#FFFFFF','soft':'#DDF3B5','on-soft':'#1F3A02'},
+   {'bg':'#10140B','surface':'#181E11','line':'#2B3520','accent':'#B4E36A','on-accent':'#1D3600','soft':'#35550F','on-soft':'#E4F6C4'}],
+ grape:[{'bg':'#F8F4FF','surface':'#FFFFFF','line':'#E5DCF5','accent':'#6B3FD4','on-accent':'#FFFFFF','soft':'#E1D4FF','on-soft':'#260C66'},
+   {'bg':'#110D18','surface':'#1A1424','line':'#2E2540','accent':'#B79CFF','on-accent':'#230A5E','soft':'#3D2385','on-soft':'#E6DBFF'}]
+};
+/* Each person gets one of these badge colours, picked from their name. */
+var AV = [['#FFD6E0','#8A1538'],['#FFE2B8','#7A4300'],['#FFF3B0','#665200'],['#D4F5C4','#1F5C12'],['#C4F1F0','#0B5754'],['#CFE3FF','#123E7A'],['#E2D6FF','#42207E'],['#FAD4F5','#751868']];
+function avStyle(n){ var h=0; for(var i=0;i<n.length;i++) h=(h+n.charCodeAt(i))%AV.length; return 'background:'+AV[h][0]+';color:'+AV[h][1]; }
+
 function applyTheme(){
   var dark = S.theme==='dark' || (S.theme!=='light' && SYS.night);
-  var r = document.documentElement, d = SYS.dyn;
+  var r = document.documentElement, d = SYS.dyn, preset = PALS[S.palette];
   r.setAttribute('data-theme', dark?'dark':'light');
   r.setAttribute('lang', lang());
-  var map = !d ? {} : dark
+  var map = preset ? preset[dark?1:0] : !d ? {} : dark
     ? {bg:d.n900, surface:d.n800, line:d.n700, accent:d.a200, 'on-accent':d.a800, soft:d.a700, 'on-soft':d.a100}
     : {bg:d.n50, surface:d.n10, line:d.n100, accent:d.a600, 'on-accent':'#FFFFFF', soft:d.a100, 'on-soft':d.a900};
   ['bg','surface','line','accent','on-accent','soft','on-soft'].forEach(function(k){
@@ -455,7 +475,7 @@ function renderHome(){
   var net = tin-tout;
   if(isAcc){ tin=0; tout=0; pool.forEach(function(p){ var f=flows(p,cu,conv); tin+=f[0]; tout+=f[1]; }); tin=Math.round(tin); tout=Math.round(tout); }
   countTo($('net'),net,cu);
-  $('netLabel').textContent = isAcc ? t('accTotal') : net>0 ? t('netIn') : net<0 ? t('netOut') : t('net');
+  $('netLabel').textContent = (isAcc ? t('accTotal') : net>0 ? t('netIn') : net<0 ? t('netOut') : t('net')) + ' ' + (isAcc ? '\ud83d\udcb0' : net>0 ? '\ud83e\udd11' : net<0 ? '\ud83d\ude05' : '\ud83d\ude0e');
   $('lblIn').textContent=t(isAcc?'accIn':'owed'); $('lblOut').textContent=t(isAcc?'accOut':'owe');
   $('totIn').textContent = money(tin,cu);
   $('totOut').textContent = money(tout,cu);
@@ -480,7 +500,7 @@ function renderHome(){
     var w = max ? Math.max(2,Math.round(Math.abs(r.b)/max*100)) : 0;
     var sub = isAcc?t('accBal'):r.b>0?t('owesYou'):r.b<0?t('youOwe'):t('settled');
     return '<li style="animation-delay:'+Math.min(i,8)*35+'ms"><button class="row" data-id="'+esc(r.p.id)+'">'+
-      '<span class="av">'+esc(initials(r.p.name))+'</span>'+
+      '<span class="av" style="'+avStyle(r.p.name)+'">'+esc(initials(r.p.name))+'</span>'+
       '<span class="who"><span class="name">'+esc(r.p.name)+'</span><span class="sub">'+esc(sub)+'</span></span>'+
       '<span class="amt num '+cls(r.b)+'">'+esc(money(r.b,cu))+'</span>'+
       '<span class="bar '+cls(r.b)+'"><i style="width:'+w+'%"></i></span>'+
@@ -601,6 +621,9 @@ function menuSheet(){
   openSheet('menu','<h2>'+esc(t('settings'))+'</h2><div class="menu">'+
     '<div class="opt"><span>'+esc(t('language'))+'</span>'+seg('lang',lang(),[['en','English'],['tr','Türkçe'],['tk','Türkmençe']])+'</div>'+
     '<div class="opt"><span>'+esc(t('theme'))+'</span>'+seg('th',S.theme,[['system',t('thSys')],['light',t('thLight')],['dark',t('thDark')]])+'</div>'+
+    '<div class="opt"><span>'+esc(t('colours'))+'</span><div class="chips" style="margin:0">'+['phone','ocean','sunset','candy','lime','grape'].map(function(k){
+      var dot = PALS[k] ? PALS[k][0].accent : 'conic-gradient(#E4572E,#D6297B,#6B3FD4,#0B6BCB,#4E8A0C,#E4572E)';
+      return '<button type="button" data-pal="'+k+'" aria-pressed="'+(S.palette===k)+'"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:'+dot+'"></i>'+esc(t('pal_'+k))+'</button>';}).join('')+'</div></div>'+
     '<button id="mCur">'+esc(t('defCur'))+'<small>'+esc(S.currency)+'</small></button>'+
     '<button id="mTmt">'+esc(t('tmtRate'))+'<small>'+esc(S.tmt?'1 $ = '+S.tmt.toLocaleString(loc(),{maximumFractionDigits:4})+' TMT':t('tmtAuto'))+'</small></button>'+
     (a?'<button id="mAuto">'+esc(t('auto'))+'<small>'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+'</small></button>':'')+
@@ -754,6 +777,7 @@ $('sheet').onclick=function(e){
   else if(b.dataset.fc!==undefined){ press($('fCur'),b); }
   else if(b.dataset.lang){ S.lang=b.dataset.lang; persist(); applyTheme(); show(); menuSheet(); }
   else if(b.dataset.th){ S.theme=b.dataset.th; persist(); applyTheme(); menuSheet(); }
+  else if(b.dataset.pal){ S.palette=b.dataset.pal; persist(); applyTheme(); menuSheet(); }
   else if(b.id==='mCur') currencySheet();
   else if(b.dataset.c){ $('cur').value=b.dataset.c; }
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }

@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -41,6 +43,70 @@ public class HasapWidget extends AppWidgetProvider {
     private static final String[] COMMON = {"€", "$", "TMT", "zł", "₺"};
     static final String MASK = "••••";
 
+    private static final String[] PAL_NAMES = {"ocean", "sunset", "candy", "lime", "grape"};
+    /** Per colour set: light {background, text, accent, text on accent}, then the same four for dark. */
+    private static final int[][] PAL_COLORS = {
+            {0xFFCFE6FF, 0xFF06305E, 0xFF0B6BCB, 0xFFFFFFFF, 0xFF0F3D6E, 0xFFD3E8FF, 0xFF7DB9FF, 0xFF04284F},   // ocean
+            {0xFFFFD9C7, 0xFF5C1A07, 0xFFE4572E, 0xFFFFFFFF, 0xFF6E2A14, 0xFFFFE0D4, 0xFFFF9B7A, 0xFF4F1404},   // sunset
+            {0xFFFFD3E8, 0xFF5A0B32, 0xFFD6297B, 0xFFFFFFFF, 0xFF6B1741, 0xFFFFD9EA, 0xFFFF8CC0, 0xFF4D0629},   // candy
+            {0xFFDDF3B5, 0xFF1F3A02, 0xFF4E8A0C, 0xFFFFFFFF, 0xFF35550F, 0xFFE4F6C4, 0xFFB4E36A, 0xFF1D3600},   // lime
+            {0xFFE1D4FF, 0xFF260C66, 0xFF6B3FD4, 0xFFFFFFFF, 0xFF3D2385, 0xFFE6DBFF, 0xFFB79CFF, 0xFF230A5E},   // grape
+    };
+    /** Badge colours, picked from the name (same list as in the app): background, text. */
+    private static final int[][] AV = {{0xFFFFD6E0, 0xFF8A1538}, {0xFFFFE2B8, 0xFF7A4300}, {0xFFFFF3B0, 0xFF665200}, {0xFFD4F5C4, 0xFF1F5C12}, {0xFFC4F1F0, 0xFF0B5754}, {0xFFCFE3FF, 0xFF123E7A}, {0xFFE2D6FF, 0xFF42207E}, {0xFFFAD4F5, 0xFF751868}};
+
+    static int[] badge(String name) {
+        int h = 0;
+        for (int i = 0; i < name.length(); i++) {
+            h = (h + name.charAt(i)) % AV.length;
+        }
+        return AV[h];
+    }
+
+    /** Colours for the widget: a chosen colour set, or the phone's own colours. */
+    private static void colours(Context c, Data out, String palette, String theme) {
+        boolean night = "dark".equals(theme) || (!"light".equals(theme)
+                && (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES);
+        for (int i = 0; i < PAL_NAMES.length; i++) {
+            if (PAL_NAMES[i].equals(palette)) {
+                int o = night ? 4 : 0;
+                out.bg = PAL_COLORS[i][o];
+                out.fg = PAL_COLORS[i][o + 1];
+                out.accent = PAL_COLORS[i][o + 2];
+                out.onAccent = PAL_COLORS[i][o + 3];
+                return;
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            out.bg = c.getColor(night ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100);
+            out.fg = c.getColor(night ? android.R.color.system_accent1_100 : android.R.color.system_accent1_900);
+            out.accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
+            out.onAccent = c.getColor(night ? android.R.color.system_accent1_800 : android.R.color.system_accent1_0);
+        } else {
+            out.bg = night ? 0xFF1D4640 : 0xFFD8ECE7;
+            out.fg = night ? 0xFFCDEFE8 : 0xFF0C2B27;
+            out.accent = night ? 0xFF8AD6C8 : 0xFF1F5C55;
+            out.onAccent = night ? 0xFF06302B : 0xFFFFFFFF;
+        }
+    }
+
+    /** Recolours a rounded background. Needs Android 12; older phones keep the built-in colours. */
+    private static void tint(RemoteViews v, int id, int color) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            v.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(color));
+        }
+    }
+
+    private static void chip(RemoteViews v, int id, Data d) {
+        tint(v, id, d.fg);
+        v.setTextColor(id, d.fg);
+    }
+
+    private static String mood(Data d) {
+        return "acc".equals(d.tab) ? "\ud83d\udcb0" : d.net > 0 ? "\ud83e\udd11" : d.net < 0 ? "\ud83d\ude05" : "\ud83d\ude0e";
+    }
+
     static final class Row implements Comparable<Row> {
         String id;
         String name;
@@ -65,6 +131,10 @@ public class HasapWidget extends AppWidgetProvider {
         long net;
         final List<Row> rows = new ArrayList<>();
         final List<String> currencies = new ArrayList<>();
+        int bg;
+        int fg;
+        int accent;
+        int onAccent;
     }
 
     @Override
@@ -201,10 +271,14 @@ public class HasapWidget extends AppWidgetProvider {
         out.hide = sp.getBoolean("w_hide", false);
         out.asc = sp.getBoolean("w_asc", false);
         String lang = Locale.getDefault().getLanguage();
+        String palette = "phone";
+        String theme = "system";
         try {
             File f = new File(c.getFilesDir(), Backup.DATA_FILE);
             if (f.exists()) {
                 JSONObject d = new JSONObject(read(f));
+                palette = d.optString("palette", palette);
+                theme = d.optString("theme", theme);
                 String def = d.optString("currency", "zł");
                 String l = d.optString("lang", "");
                 if ("tr".equals(l) || "en".equals(l) || "tk".equals(l)) {
@@ -309,6 +383,7 @@ public class HasapWidget extends AppWidgetProvider {
             }
         } catch (Exception ignored) {
         }
+        colours(c, out, palette, theme);
         out.lang = "tr".equals(lang) || "tk".equals(lang) ? lang : "en";
         out.loc = "tr".equals(out.lang) ? new Locale("tr", "TR")
                 : "tk".equals(out.lang) ? new Locale("tk", "TM") : Locale.UK;
@@ -342,14 +417,18 @@ public class HasapWidget extends AppWidgetProvider {
     /** One line of the list: initials, name, amount. */
     static RemoteViews row(Context c, Data data, Row r) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+        int[] badge = badge(r.name);
         v.setTextViewText(R.id.w_av, initials(r.name));
+        v.setTextColor(R.id.w_av, Build.VERSION.SDK_INT >= 31 ? badge[1] : data.fg);
+        tint(v, R.id.w_av, badge[0]);
         v.setTextViewText(R.id.w_name, r.name);
+        v.setTextColor(R.id.w_name, data.fg);
         String amount = "acc".equals(data.tab)
                 ? (r.balance < 0 ? "\u2212" : "") + money(r.balance, data.cur, data.loc)
                 : signed(r.balance, data.cur, data.loc);
         v.setTextViewText(R.id.w_amt, data.hide ? MASK : amount);
-        v.setTextColor(R.id.w_amt, c.getColor(
-                r.balance > 0 ? R.color.w_in : r.balance < 0 ? R.color.w_out : R.color.w_fg));
+        v.setTextColor(R.id.w_amt, r.balance > 0 ? c.getColor(R.color.w_in)
+                : r.balance < 0 ? c.getColor(R.color.w_out) : data.fg);
         v.setOnClickFillInIntent(R.id.w_row, new Intent().putExtra("person", r.id));
         return v;
     }
@@ -376,7 +455,7 @@ public class HasapWidget extends AppWidgetProvider {
     }
 
     private static String netText(Data d) {
-        return d.hide ? MASK : (d.converted ? "\u2248 " : "") + signed(d.net, d.cur, d.loc);
+        return d.hide ? MASK : (d.converted ? "\u2248 " : "") + signed(d.net, d.cur, d.loc) + "  " + mood(d);
     }
 
     /** Compact square widget: one section's total. */
@@ -393,6 +472,11 @@ public class HasapWidget extends AppWidgetProvider {
         } else {
             v.setViewVisibility(R.id.w_beam, View.INVISIBLE);
         }
+        tint(v, R.id.w_root, d.bg);
+        tint(v, R.id.w_tab, d.accent);
+        v.setTextColor(R.id.w_tab, Build.VERSION.SDK_INT >= 31 ? d.onAccent : c.getColor(R.color.w_bg));
+        chip(v, R.id.w_cur, d);
+        v.setTextColor(R.id.w_net, d.fg);
         v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
         v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
         v.setOnClickPendingIntent(R.id.w_root, openApp(c));
@@ -449,6 +533,10 @@ public class HasapWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_net, netText(d));
         v.setOnClickPendingIntent(R.id.w_net, openApp(c));
         v.setOnClickPendingIntent(R.id.w_add, openAdd(c, d));
+        tint(v, R.id.w_root, d.bg);
+        v.setTextColor(R.id.w_net, d.fg);
+        tint(v, R.id.w_add, d.accent);
+        v.setTextColor(R.id.w_add, Build.VERSION.SDK_INT >= 31 ? d.onAccent : c.getColor(R.color.w_bg));
 
         List<List<Row>> last = recent(c);
         int[][] ids = {{R.id.w_p1, R.id.w_p2, R.id.w_p3}, {R.id.w_a1, R.id.w_a2, R.id.w_a3}};
@@ -461,7 +549,10 @@ public class HasapWidget extends AppWidgetProvider {
                 if (i < list.size()) {
                     Row r = list.get(i);
                     v.setViewVisibility(ids[g][i], View.VISIBLE);
+                    int[] badge = badge(r.name);
                     v.setTextViewText(ids[g][i], (g == 0 ? "+ " : "\u2212 ") + r.name);
+                    tint(v, ids[g][i], badge[0]);
+                    v.setTextColor(ids[g][i], Build.VERSION.SDK_INT >= 31 ? badge[1] : c.getColor(R.color.w_bg));
                     v.setOnClickPendingIntent(ids[g][i], openAddFor(c, g * 3 + i, kinds[g], r.id));
                 } else {
                     v.setViewVisibility(ids[g][i], View.INVISIBLE);
@@ -489,13 +580,24 @@ public class HasapWidget extends AppWidgetProvider {
                 word(d.lang, "People", "Kişiler", "Adamlar"),
                 word(d.lang, "Family", "Aile", "Maşgala"),
                 word(d.lang, "Accounts", "Hesaplar", "Hasaplar")};
-        int onText = c.getColor(R.color.w_bg);
-        int offText = c.getColor(R.color.w_fg);
+        boolean canTint = Build.VERSION.SDK_INT >= 31;
+        int onText = canTint ? d.onAccent : c.getColor(R.color.w_bg);
+        int offText = d.fg;
+        tint(v, R.id.w_root, d.bg);
+        v.setTextColor(R.id.w_title, d.fg);
+        v.setTextColor(R.id.w_net, d.fg);
+        v.setTextColor(R.id.w_empty, d.fg);
+        chip(v, R.id.w_hide, d);
+        chip(v, R.id.w_sort, d);
+        chip(v, R.id.w_cur, d);
+        tint(v, R.id.w_add, d.accent);
+        v.setTextColor(R.id.w_add, onText);
         for (int i = 0; i < TABS.length; i++) {
             boolean on = TABS[i].equals(d.tab);
             v.setTextViewText(tabIds[i], labels[i]);
             v.setInt(tabIds[i], "setBackgroundResource", on ? R.drawable.widget_tab_on : R.drawable.widget_chip);
             v.setTextColor(tabIds[i], on ? onText : offText);
+            tint(v, tabIds[i], on ? d.accent : d.fg);
             v.setOnClickPendingIntent(tabIds[i], broadcast(c, 10 + i, "TAB_" + TABS[i]));
         }
 
