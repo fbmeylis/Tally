@@ -784,6 +784,15 @@ window.onBack=function(){
   return false;
 };
 function openAdd(tab){
+  var m=/^(for|exp):(.*)$/.exec(tab||'');
+  if(m){                                   /* from the quick-add widget: add for one person or account */
+    var p=find(m[2]); if(!p){ show(); return; }
+    if(ui.sheet) closeSheet();
+    ui.tab = p.acc?'acc':p.fam?'fam':'main'; ui.person=p.id; show(); window.scrollTo(0,0); addSheet(p.id);
+    if(m[1]==='exp'){ var neg=$('fDir').querySelector('[data-d="-1"]'); if(neg) press($('fDir'),neg); }
+    setTimeout(function(){ var a=$('fAmt'); if(a) a.focus(); },250);
+    return;
+  }
   ui.tab = tab==='fam'||tab==='acc' ? tab : 'main'; ui.person=null; show(); addSheet(null);
 }
 function openPerson(id){

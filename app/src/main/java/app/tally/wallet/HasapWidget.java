@@ -119,7 +119,7 @@ public class HasapWidget extends AppWidgetProvider {
                 if (d == null) {
                     d = compute(c);
                 }
-                m.updateAppWidget(ids, k == 0 ? build(c, d) : k == 1 ? buildSmall(c, d) : buildBar(c, d));
+                m.updateAppWidget(ids, k == 0 ? build(c, d) : k == 1 ? buildSmall(c, d) : buildBar(c));
                 if (k == 0 && Build.VERSION.SDK_INT < 31) {
                     m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
                 }
@@ -189,9 +189,14 @@ public class HasapWidget extends AppWidgetProvider {
 
     /** Reads the wallet and works out everything the widget shows. Never throws. */
     static Data compute(Context c) {
+        return compute(c, null);
+    }
+
+    /** Same, for one fixed section (null = the section chosen on the widget). */
+    static Data compute(Context c, String forcedTab) {
         Data out = new Data();
         SharedPreferences sp = Backup.prefs(c);
-        String tab = sp.getString("w_tab", "main");
+        String tab = forcedTab != null ? forcedTab : sp.getString("w_tab", "main");
         out.tab = "fam".equals(tab) || "acc".equals(tab) ? tab : "main";
         out.hide = sp.getBoolean("w_hide", false);
         out.asc = sp.getBoolean("w_asc", false);
@@ -394,16 +399,75 @@ public class HasapWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** One-line widget: total, section, currency, add. */
-    static RemoteViews buildBar(Context c, Data d) {
+    /** Who was touched last: up to three people (Family included) and up to three accounts. */
+    private static List<List<Row>> recent(Context c) {
+        List<Row> people = new ArrayList<>();
+        List<Row> accounts = new ArrayList<>();
+        try {
+            File f = new File(c.getFilesDir(), Backup.DATA_FILE);
+            if (f.exists()) {
+                JSONArray all = new JSONObject(read(f)).optJSONArray("people");
+                for (int i = 0; all != null && i < all.length(); i++) {
+                    JSONObject p = all.getJSONObject(i);
+                    JSONArray es = p.optJSONArray("entries");
+                    long last = 0;
+                    for (int j = 0; es != null && j < es.length(); j++) {
+                        last = Math.max(last, es.getJSONObject(j).optLong("date", 0));
+                    }
+                    Row r = new Row();
+                    r.id = p.optString("id", "");
+                    r.name = p.optString("name", "?");
+                    r.balance = last;                       // reused here as "last touched"
+                    (p.optBoolean("acc", false) ? accounts : people).add(r);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        Collections.sort(people);
+        Collections.sort(accounts);
+        List<List<Row>> out = new ArrayList<>();
+        out.add(people);
+        out.add(accounts);
+        return out;
+    }
+
+    private static PendingIntent openAddFor(Context c, int slot, String kind, String id) {
+        Intent add = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .setAction("app.tally.wallet.ADDFOR_" + slot).putExtra("add", kind + ":" + id);
+        return PendingIntent.getActivity(c, 30 + slot, add,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * Quick-add widget: the People total, the three people touched last (tap = add a debt
+     * for them) and the accounts touched last (tap = add an expense).
+     */
+    static RemoteViews buildBar(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_bar);
-        v.setTextViewText(R.id.w_tab, tabLabel(d));
-        v.setTextViewText(R.id.w_cur, d.cur);
+        Data d = compute(c, "main");
         v.setTextViewText(R.id.w_net, netText(d));
-        v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
-        v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
+        v.setOnClickPendingIntent(R.id.w_net, openApp(c));
         v.setOnClickPendingIntent(R.id.w_add, openAdd(c, d));
-        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
+
+        List<List<Row>> last = recent(c);
+        int[][] ids = {{R.id.w_p1, R.id.w_p2, R.id.w_p3}, {R.id.w_a1, R.id.w_a2, R.id.w_a3}};
+        int[] rows = {R.id.w_rowp, R.id.w_rowa};
+        String[] kinds = {"for", "exp"};
+        for (int g = 0; g < 2; g++) {
+            List<Row> list = last.get(g);
+            v.setViewVisibility(rows[g], list.isEmpty() ? View.GONE : View.VISIBLE);
+            for (int i = 0; i < 3; i++) {
+                if (i < list.size()) {
+                    Row r = list.get(i);
+                    v.setViewVisibility(ids[g][i], View.VISIBLE);
+                    v.setTextViewText(ids[g][i], (g == 0 ? "+ " : "\u2212 ") + r.name);
+                    v.setOnClickPendingIntent(ids[g][i], openAddFor(c, g * 3 + i, kinds[g], r.id));
+                } else {
+                    v.setViewVisibility(ids[g][i], View.INVISIBLE);
+                }
+            }
+        }
         return v;
     }
 
