@@ -52,6 +52,10 @@ public class HasapWidget extends AppWidgetProvider {
             {0xFFDDF3B5, 0xFF1F3A02, 0xFF4E8A0C, 0xFFFFFFFF, 0xFF35550F, 0xFFE4F6C4, 0xFFB4E36A, 0xFF1D3600},   // lime
             {0xFFE1D4FF, 0xFF260C66, 0xFF6B3FD4, 0xFFFFFFFF, 0xFF3D2385, 0xFFE6DBFF, 0xFFB79CFF, 0xFF230A5E},   // grape
     };
+    /** Widget background per colour set: light, dark. */
+    private static final int[][] PAL_BASE = {
+            {0xFFF2F7FB, 0xFF131C24}, {0xFFFFF6F0, 0xFF211713}, {0xFFFFF4F9, 0xFF21131A},
+            {0xFFF6FAEE, 0xFF181E11}, {0xFFF8F4FF, 0xFF1A1424}};
     /** Badge colours, picked from the name (same list as in the app): background, text. */
     private static final int[][] AV = {{0xFFFFD6E0, 0xFF8A1538}, {0xFFFFE2B8, 0xFF7A4300}, {0xFFFFF3B0, 0xFF665200}, {0xFFD4F5C4, 0xFF1F5C12}, {0xFFC4F1F0, 0xFF0B5754}, {0xFFCFE3FF, 0xFF123E7A}, {0xFFE2D6FF, 0xFF42207E}, {0xFFFAD4F5, 0xFF751868}};
 
@@ -63,14 +67,33 @@ public class HasapWidget extends AppWidgetProvider {
         return AV[h];
     }
 
-    /** Colours for the widget: a chosen colour set, or the phone's own colours. */
+    /**
+     * Colours for the widget: a chosen colour set, or the phone's own colours.
+     * base/ink = widget background and its text; bg/fg = the total panel and its text.
+     */
     private static void colours(Context c, Data out, String palette, String theme) {
         boolean night = "dark".equals(theme) || (!"light".equals(theme)
                 && (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES);
+        if (Build.VERSION.SDK_INT < 31) {
+            // Backgrounds can't be recoloured here, so the text must match the built-in ones.
+            out.base = c.getColor(R.color.w_bg);
+            out.ink = c.getColor(R.color.w_fg);
+            out.bg = out.base;
+            out.fg = out.ink;
+            out.accent = out.ink;
+            out.onAccent = out.base;
+            out.inC = c.getColor(R.color.w_in);
+            out.outC = c.getColor(R.color.w_out);
+            return;
+        }
+        out.inC = night ? 0xFF56C7A6 : 0xFF0E6B55;
+        out.outC = night ? 0xFFF08D73 : 0xFFB8452C;
+        out.ink = night ? 0xFFECEFED : 0xFF151A1B;
         for (int i = 0; i < PAL_NAMES.length; i++) {
             if (PAL_NAMES[i].equals(palette)) {
                 int o = night ? 4 : 0;
+                out.base = PAL_BASE[i][night ? 1 : 0];
                 out.bg = PAL_COLORS[i][o];
                 out.fg = PAL_COLORS[i][o + 1];
                 out.accent = PAL_COLORS[i][o + 2];
@@ -78,17 +101,12 @@ public class HasapWidget extends AppWidgetProvider {
                 return;
             }
         }
-        if (Build.VERSION.SDK_INT >= 31) {
-            out.bg = c.getColor(night ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100);
-            out.fg = c.getColor(night ? android.R.color.system_accent1_100 : android.R.color.system_accent1_900);
-            out.accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
-            out.onAccent = c.getColor(night ? android.R.color.system_accent1_800 : android.R.color.system_accent1_0);
-        } else {
-            out.bg = night ? 0xFF1D4640 : 0xFFD8ECE7;
-            out.fg = night ? 0xFFCDEFE8 : 0xFF0C2B27;
-            out.accent = night ? 0xFF8AD6C8 : 0xFF1F5C55;
-            out.onAccent = night ? 0xFF06302B : 0xFFFFFFFF;
-        }
+        out.base = c.getColor(night ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
+        out.ink = c.getColor(night ? android.R.color.system_neutral1_50 : android.R.color.system_neutral1_900);
+        out.bg = c.getColor(night ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100);
+        out.fg = c.getColor(night ? android.R.color.system_accent1_100 : android.R.color.system_accent1_900);
+        out.accent = c.getColor(night ? android.R.color.system_accent1_200 : android.R.color.system_accent1_600);
+        out.onAccent = c.getColor(night ? android.R.color.system_accent1_800 : android.R.color.system_accent1_0);
     }
 
     /** Recolours a rounded background. Needs Android 12; older phones keep the built-in colours. */
@@ -99,8 +117,8 @@ public class HasapWidget extends AppWidgetProvider {
     }
 
     private static void chip(RemoteViews v, int id, Data d) {
-        tint(v, id, d.fg);
-        v.setTextColor(id, d.fg);
+        tint(v, id, d.ink);
+        v.setTextColor(id, d.ink);
     }
 
     private static String mood(Data d) {
@@ -131,6 +149,10 @@ public class HasapWidget extends AppWidgetProvider {
         long net;
         final List<Row> rows = new ArrayList<>();
         final List<String> currencies = new ArrayList<>();
+        int base;
+        int ink;
+        int inC;
+        int outC;
         int bg;
         int fg;
         int accent;
@@ -414,21 +436,20 @@ public class HasapWidget extends AppWidgetProvider {
         return b.length() == 0 ? "?" : b.toString().toUpperCase();
     }
 
-    /** One line of the list: initials, name, amount. */
+    /** One line of the list: coloured initials badge, name, amount. */
     static RemoteViews row(Context c, Data data, Row r) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
         int[] badge = badge(r.name);
         v.setTextViewText(R.id.w_av, initials(r.name));
-        v.setTextColor(R.id.w_av, Build.VERSION.SDK_INT >= 31 ? badge[1] : data.fg);
+        v.setTextColor(R.id.w_av, Build.VERSION.SDK_INT >= 31 ? badge[1] : data.ink);
         tint(v, R.id.w_av, badge[0]);
         v.setTextViewText(R.id.w_name, r.name);
-        v.setTextColor(R.id.w_name, data.fg);
+        v.setTextColor(R.id.w_name, data.ink);
         String amount = "acc".equals(data.tab)
-                ? (r.balance < 0 ? "\u2212" : "") + money(r.balance, data.cur, data.loc)
+                ? (r.balance < 0 ? "−" : "") + money(r.balance, data.cur, data.loc)
                 : signed(r.balance, data.cur, data.loc);
         v.setTextViewText(R.id.w_amt, data.hide ? MASK : amount);
-        v.setTextColor(R.id.w_amt, r.balance > 0 ? c.getColor(R.color.w_in)
-                : r.balance < 0 ? c.getColor(R.color.w_out) : data.fg);
+        v.setTextColor(R.id.w_amt, r.balance > 0 ? data.inC : r.balance < 0 ? data.outC : data.ink);
         v.setOnClickFillInIntent(R.id.w_row, new Intent().putExtra("person", r.id));
         return v;
     }
@@ -455,31 +476,44 @@ public class HasapWidget extends AppWidgetProvider {
     }
 
     private static String netText(Data d) {
-        return d.hide ? MASK : (d.converted ? "\u2248 " : "") + signed(d.net, d.cur, d.loc) + "  " + mood(d);
+        return d.hide ? MASK : (d.converted ? "≈ " : "") + signed(d.net, d.cur, d.loc) + "  " + mood(d);
+    }
+
+    /** The coloured panel with the label, the total, the owed/owe bar and the two small totals. */
+    private static void hero(RemoteViews v, Data d) {
+        String label = "acc".equals(d.tab)
+                ? word(d.lang, "Total funds", "Toplam varlık", "Jemi serişde")
+                : word(d.lang, "Net balance", "Net bakiye", "Arassa galyndy");
+        tint(v, R.id.w_hero, d.bg);
+        v.setTextViewText(R.id.w_label, label.toUpperCase(d.loc));
+        v.setTextColor(R.id.w_label, d.fg);
+        v.setTextViewText(R.id.w_net, netText(d));
+        v.setTextColor(R.id.w_net, d.fg);
+        v.setTextViewText(R.id.w_in, "↑ " + (d.hide ? MASK : money(d.in, d.cur, d.loc)));
+        v.setTextViewText(R.id.w_out, "↓ " + (d.hide ? MASK : money(d.out, d.cur, d.loc)));
+        v.setTextColor(R.id.w_in, d.inC);
+        v.setTextColor(R.id.w_out, d.outC);
+        if (d.in + d.out > 0) {
+            v.setViewVisibility(R.id.w_beam, View.VISIBLE);
+            v.setProgressBar(R.id.w_beam, 1000, (int) Math.round(1000.0 * d.in / (d.in + d.out)), false);
+        } else {
+            v.setViewVisibility(R.id.w_beam, View.GONE);
+        }
     }
 
     /** Compact square widget: one section's total. */
     static RemoteViews buildSmall(Context c, Data d) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_small);
+        tint(v, R.id.w_root, d.base);
         v.setTextViewText(R.id.w_tab, tabLabel(d));
-        v.setTextViewText(R.id.w_cur, d.cur);
-        v.setTextViewText(R.id.w_net, netText(d));
-        v.setTextViewText(R.id.w_in, "\u2191 " + (d.hide ? MASK : money(d.in, d.cur, d.loc)));
-        v.setTextViewText(R.id.w_out, "\u2193 " + (d.hide ? MASK : money(d.out, d.cur, d.loc)));
-        if (d.in + d.out > 0) {
-            v.setViewVisibility(R.id.w_beam, View.VISIBLE);
-            v.setProgressBar(R.id.w_beam, 1000, (int) Math.round(1000.0 * d.in / (d.in + d.out)), false);
-        } else {
-            v.setViewVisibility(R.id.w_beam, View.INVISIBLE);
-        }
-        tint(v, R.id.w_root, d.bg);
         tint(v, R.id.w_tab, d.accent);
-        v.setTextColor(R.id.w_tab, Build.VERSION.SDK_INT >= 31 ? d.onAccent : c.getColor(R.color.w_bg));
+        v.setTextColor(R.id.w_tab, d.onAccent);
+        v.setTextViewText(R.id.w_cur, d.cur);
         chip(v, R.id.w_cur, d);
-        v.setTextColor(R.id.w_net, d.fg);
+        hero(v, d);
         v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
         v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
-        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
+        v.setOnClickPendingIntent(R.id.w_hero, openApp(c));
         return v;
     }
 
@@ -530,13 +564,15 @@ public class HasapWidget extends AppWidgetProvider {
     static RemoteViews buildBar(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_bar);
         Data d = compute(c, "main");
+        tint(v, R.id.w_root, d.base);
+        v.setTextViewText(R.id.w_label, tabLabel(d).toUpperCase(d.loc));
+        v.setTextColor(R.id.w_label, d.ink);
         v.setTextViewText(R.id.w_net, netText(d));
+        v.setTextColor(R.id.w_net, d.ink);
+        tint(v, R.id.w_add, d.accent);
+        v.setTextColor(R.id.w_add, d.onAccent);
         v.setOnClickPendingIntent(R.id.w_net, openApp(c));
         v.setOnClickPendingIntent(R.id.w_add, openAdd(c, d));
-        tint(v, R.id.w_root, d.bg);
-        v.setTextColor(R.id.w_net, d.fg);
-        tint(v, R.id.w_add, d.accent);
-        v.setTextColor(R.id.w_add, Build.VERSION.SDK_INT >= 31 ? d.onAccent : c.getColor(R.color.w_bg));
 
         List<List<Row>> last = recent(c);
         int[][] ids = {{R.id.w_p1, R.id.w_p2, R.id.w_p3}, {R.id.w_a1, R.id.w_a2, R.id.w_a3}};
@@ -548,11 +584,11 @@ public class HasapWidget extends AppWidgetProvider {
             for (int i = 0; i < 3; i++) {
                 if (i < list.size()) {
                     Row r = list.get(i);
-                    v.setViewVisibility(ids[g][i], View.VISIBLE);
                     int[] badge = badge(r.name);
-                    v.setTextViewText(ids[g][i], (g == 0 ? "+ " : "\u2212 ") + r.name);
+                    v.setViewVisibility(ids[g][i], View.VISIBLE);
+                    v.setTextViewText(ids[g][i], (g == 0 ? "+ " : "− ") + r.name);
                     tint(v, ids[g][i], badge[0]);
-                    v.setTextColor(ids[g][i], Build.VERSION.SDK_INT >= 31 ? badge[1] : c.getColor(R.color.w_bg));
+                    v.setTextColor(ids[g][i], Build.VERSION.SDK_INT >= 31 ? badge[1] : d.onAccent);
                     v.setOnClickPendingIntent(ids[g][i], openAddFor(c, g * 3 + i, kinds[g], r.id));
                 } else {
                     v.setViewVisibility(ids[g][i], View.INVISIBLE);
@@ -562,56 +598,50 @@ public class HasapWidget extends AppWidgetProvider {
         return v;
     }
 
+    /** Dashboard widget. */
     static RemoteViews build(Context c, Data d) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         boolean acc = "acc".equals(d.tab);
+        tint(v, R.id.w_root, d.base);
+        v.setTextColor(R.id.w_title, d.ink);
 
         // Options row.
         v.setTextViewText(R.id.w_hide, d.hide ? MASK : "123");
         v.setTextViewText(R.id.w_sort, d.asc ? "↑" : "↓");
         v.setTextViewText(R.id.w_cur, d.currencies.size() > 1 ? d.cur + " ⇄" : d.cur);
+        chip(v, R.id.w_hide, d);
+        chip(v, R.id.w_sort, d);
+        chip(v, R.id.w_cur, d);
         v.setOnClickPendingIntent(R.id.w_hide, broadcast(c, 20, "HIDE"));
         v.setOnClickPendingIntent(R.id.w_sort, broadcast(c, 21, "SORT"));
         v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
 
-        // Section tabs.
+        // Section tabs, drawn as one segmented control.
+        tint(v, R.id.w_tabs, d.ink);
         int[] tabIds = {R.id.w_tab_main, R.id.w_tab_fam, R.id.w_tab_acc};
         String[] labels = {
                 word(d.lang, "People", "Kişiler", "Adamlar"),
                 word(d.lang, "Family", "Aile", "Maşgala"),
                 word(d.lang, "Accounts", "Hesaplar", "Hasaplar")};
-        boolean canTint = Build.VERSION.SDK_INT >= 31;
-        int onText = canTint ? d.onAccent : c.getColor(R.color.w_bg);
-        int offText = d.fg;
-        tint(v, R.id.w_root, d.bg);
-        v.setTextColor(R.id.w_title, d.fg);
-        v.setTextColor(R.id.w_net, d.fg);
-        v.setTextColor(R.id.w_empty, d.fg);
-        chip(v, R.id.w_hide, d);
-        chip(v, R.id.w_sort, d);
-        chip(v, R.id.w_cur, d);
-        tint(v, R.id.w_add, d.accent);
-        v.setTextColor(R.id.w_add, onText);
         for (int i = 0; i < TABS.length; i++) {
             boolean on = TABS[i].equals(d.tab);
             v.setTextViewText(tabIds[i], labels[i]);
-            v.setInt(tabIds[i], "setBackgroundResource", on ? R.drawable.widget_tab_on : R.drawable.widget_chip);
-            v.setTextColor(tabIds[i], on ? onText : offText);
-            tint(v, tabIds[i], on ? d.accent : d.fg);
+            v.setInt(tabIds[i], "setBackgroundResource", on ? R.drawable.widget_tab_on : 0);
+            if (on) {
+                tint(v, tabIds[i], d.accent);
+            }
+            v.setTextColor(tabIds[i], on ? d.onAccent : d.ink);
             v.setOnClickPendingIntent(tabIds[i], broadcast(c, 10 + i, "TAB_" + TABS[i]));
         }
+        tint(v, R.id.w_add, d.accent);
+        v.setTextColor(R.id.w_add, d.onAccent);
+        v.setOnClickPendingIntent(R.id.w_add, openAdd(c, d));
 
-        // Totals.
-        String net = (d.converted ? "≈ " : "") + signed(d.net, d.cur, d.loc);
-        v.setTextViewText(R.id.w_net, d.hide ? MASK : net);
-        v.setTextViewText(R.id.w_in, "↑ " + (d.hide ? MASK : money(d.in, d.cur, d.loc)));
-        v.setTextViewText(R.id.w_out, "↓ " + (d.hide ? MASK : money(d.out, d.cur, d.loc)));
-        if (d.in + d.out > 0) {
-            v.setViewVisibility(R.id.w_beam, View.VISIBLE);
-            v.setProgressBar(R.id.w_beam, 1000, (int) Math.round(1000.0 * d.in / (d.in + d.out)), false);
-        } else {
-            v.setViewVisibility(R.id.w_beam, View.GONE);
-        }
+        hero(v, d);
+        v.setOnClickPendingIntent(R.id.w_title, openApp(c));
+        v.setOnClickPendingIntent(R.id.w_hero, openApp(c));
+
+        v.setTextColor(R.id.w_empty, d.ink);
         v.setTextViewText(R.id.w_empty, acc
                 ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
                 : word(d.lang, "No debts in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok"));
@@ -631,20 +661,10 @@ public class HasapWidget extends AppWidgetProvider {
             v.setRemoteAdapter(R.id.w_list, svc);
         }
         v.setEmptyView(R.id.w_list, R.id.w_empty);
-
-        int flags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP;
-        Intent open = new Intent(c, MainActivity.class).setFlags(flags);
-        PendingIntent openApp = PendingIntent.getActivity(c, 1, open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        v.setOnClickPendingIntent(R.id.w_title, openApp);
-        v.setOnClickPendingIntent(R.id.w_net, openApp);
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, 2, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
-
-        Intent add = new Intent(c, MainActivity.class).setFlags(flags)
-                .setAction("app.tally.wallet.ADD_" + d.tab).putExtra("add", d.tab);
-        v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 4, add,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return v;
     }
 }
