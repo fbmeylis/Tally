@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private static final String KEEP = "com.google.android.keep";
 
     private WebView web;
+    private static volatile MainActivity current;
     private String pendingExport;
     private String pendingPerson;
     private String pendingProposal;
@@ -70,6 +71,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("file:///android_asset/index.html");
+        current = this;
 
         // Keep the daily alarm alive, and catch up if a day was missed.
         Backup.schedule(this);
@@ -149,6 +151,28 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
         return "hasap-auto-backup.json";
+    }
+
+    /** Called by the notification listener when a payment notification was kept. */
+    static void notifyCaptured() {
+        MainActivity a = current;
+        if (a != null) {
+            a.emit("captured", "");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        emit("captured", "");          // pick up payments seen while the app was closed
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (current == this) {
+            current = null;
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -429,6 +453,43 @@ public class MainActivity extends Activity {
             String id = pendingPerson;
             pendingPerson = null;
             return id == null ? "" : id;
+        }
+
+        /** True once the user has allowed Hasap to read notifications in Android's settings. */
+        @JavascriptInterface
+        public boolean captureGranted() {
+            try {
+                String on = android.provider.Settings.Secure.getString(getContentResolver(),
+                        "enabled_notification_listeners");
+                return on != null && on.contains(getPackageName() + "/");
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Opens Android's "Notification access" screen. */
+        @JavascriptInterface
+        public void openNotifyAccess() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+                } catch (Exception e) {
+                    emit("toast", "failed");
+                }
+            });
+        }
+
+        /** Switches payment capture on or off, and whether apps other than Google Wallet are read. */
+        @JavascriptInterface
+        public void setCapture(boolean on, boolean others) {
+            Backup.prefs(MainActivity.this).edit()
+                    .putBoolean("cap_on", on).putBoolean("cap_others", others).commit();
+        }
+
+        /** Payment notifications kept since the last call, as a JSON array. */
+        @JavascriptInterface
+        public String takeCaptured() {
+            return HasapNotifyService.take(getApplicationContext());
         }
 
         /** Section to open the add form in, if the widget's "+" started the app. */

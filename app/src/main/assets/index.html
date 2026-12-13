@@ -146,6 +146,7 @@ input{-webkit-user-select:text;user-select:text}
     <button class="icon" id="menuBtn" aria-label="Menu">&#8943;</button>
   </div>
   <div class="seg tabs" id="tabs"><button data-tab="main"></button><button data-tab="fam"></button><button data-tab="acc"></button></div>
+  <button class="btn primary" id="inboxBtn" style="width:100%;margin:8px 0 2px" hidden></button>
   <div class="curs" id="curs" hidden></div>
   <section class="hero">
     <div class="label" id="netLabel"></div>
@@ -182,7 +183,7 @@ input{-webkit-user-select:text;user-select:text}
 var A = window.Android || null;
 var KEY = 'tally-data';
 var COMMON = ['€','$','TMT','zł','₺'];
-var S = {currency:'zł', lang:null, theme:'system', palette:'phone', conv:false, tmt:null, people:[]};
+var S = {currency:'zł', lang:null, theme:'system', palette:'phone', conv:false, tmt:null, cap:{on:false,auto:false,others:false,acc:''}, inbox:[], seen:[], people:[]};
 var RATES = null;   /* {rates:{USD:1,PLN:..}, time:ms} */
 var CODES = {'zł':'PLN','€':'EUR','$':'USD','₺':'TRY','TL':'TRY','£':'GBP','¥':'JPY','₽':'RUB','₴':'UAH','₹':'INR','₼':'AZN'};
 var ui = {tab:'main', filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
@@ -226,6 +227,12 @@ en:{
  widget:'Add home screen widget', widgetS:'Balance and biggest debts on your home screen.', n_widget_manual:'Long-press your home screen, then choose Widgets > Hasap.',
  tabAcc:'Accounts', accTotal:'Total funds', accIn:'Income', accOut:'Expenses', accBal:'balance', accAdd:'Add income or expense', accName:'Account', accNamePh:'Bank or account name', income:'Income', expense:'Expense', errAcc:'Enter an account name.',
  emptyAcc:'No accounts yet. Tap the button below, name an account and enter your first income or expense.',
+ cap:'Capture payments', capOn:'Turn on', capOff:'Turn off', capAccess:'Allow notification access', onWord:'On',
+ capAccessHint:'Android shows a list: switch on Hasap. If the switch is greyed out, open Hasap in the phone\u2019s app settings, tap \u22ee and choose \u201cAllow restricted settings\u201d, then try again.',
+ capMode:'When a payment is seen', capAsk:'Ask me', capAuto:'Add automatically', capOthers:'Also read bank apps', capAcc:'Add to account',
+ capNote:'Hasap reads the payment notifications of Google Wallet and adds them as expenses. Nothing leaves your phone. New payments appear when you open Hasap.',
+ capYes:'Notification access: allowed', capNo:'Notification access: not allowed yet',
+ inboxN:'{n} payments to review', inboxTitle:'Payments to review', inboxAdd:'Add', inboxAll:'Add all', capAdded:'Payments added: {n}',
  tabMain:'People', tabFam:'Family', toFam:'Move to Family', toMain:'Move out of Family', movedFam:'Moved to Family', movedMain:'Moved to People',
  emptyFam:'Nobody in Family yet. Open a person and tap “Move to Family”, or add a debt from this tab.',
  tmtRate:'TMT rate', tmtAuto:'Automatic (official rate)', tmtHint:'How many TMT for 1 US dollar. Leave empty to use the automatic rate.',
@@ -269,6 +276,12 @@ tr:{
  widget:'Ana ekrana widget ekle', widgetS:'Bakiye ve en büyük borçlar ana ekranında.', n_widget_manual:'Ana ekrana uzun bas, sonra Widget’lar > Hasap’ı seç.',
  tabAcc:'Hesaplar', accTotal:'Toplam varlık', accIn:'Gelir', accOut:'Gider', accBal:'bakiye', accAdd:'Gelir ya da gider ekle', accName:'Hesap', accNamePh:'Banka ya da hesap adı', income:'Gelir', expense:'Gider', errAcc:'Bir hesap adı yaz.',
  emptyAcc:'Henüz hesap yok. Aşağıdaki düğmeye dokun, hesaba ad ver ve ilk gelirini ya da giderini gir.',
+ cap:'Ödemeleri yakala', capOn:'Aç', capOff:'Kapat', capAccess:'Bildirim erişimine izin ver', onWord:'Açık',
+ capAccessHint:'Android bir liste gösterir: Hasap\u2019ı aç. Anahtar gri ise telefonun uygulama ayarlarında Hasap\u2019ı aç, \u22ee simgesine dokun ve \u201cKısıtlanmış ayarlara izin ver\u201di seç, sonra tekrar dene.',
+ capMode:'Ödeme görülünce', capAsk:'Bana sor', capAuto:'Otomatik ekle', capOthers:'Banka uygulamalarını da oku', capAcc:'Eklenecek hesap',
+ capNote:'Hasap, Google Cüzdan\u2019ın ödeme bildirimlerini okur ve bunları gider olarak ekler. Hiçbir şey telefonundan çıkmaz. Yeni ödemeler Hasap\u2019ı açtığında görünür.',
+ capYes:'Bildirim erişimi: izin verildi', capNo:'Bildirim erişimi: henüz izin verilmedi',
+ inboxN:'İncelenecek {n} ödeme', inboxTitle:'İncelenecek ödemeler', inboxAdd:'Ekle', inboxAll:'Hepsini ekle', capAdded:'Eklenen ödeme: {n}',
  tabMain:'Kişiler', tabFam:'Aile', toFam:'Aileye taşı', toMain:'Aileden çıkar', movedFam:'Aileye taşındı', movedMain:'Kişilere taşındı',
  emptyFam:'Ailede henüz kimse yok. Bir kişiyi açıp “Aileye taşı”ya dokun ya da bu sekmeden borç ekle.',
  tmtRate:'TMT kuru', tmtAuto:'Otomatik (resmi kur)', tmtHint:'1 ABD doları kaç TMT eder. Otomatik kur için boş bırak.',
@@ -315,6 +328,12 @@ tk:{
  shLink:'Doly sahypany aç ýa-da ýazgy goş', propQ:'{n} iberen ýazgy goşulsynmy?', propBad:'Bu ýazgy baglanyşygy bozuk', propAdded:'Ýazgy goşuldy', share:'Paýlaş', shOwesMe:'{n} maňa {a} bergili', shIOwe:'{n} — men oňa {a} bergili', shSettled:'{n} bilen hasap ýapyk', shHistory:'Taryh',
  tabAcc:'Hasaplar', accTotal:'Jemi serişde', accIn:'Girdeji', accOut:'Çykdajy', accBal:'galyndy', accAdd:'Girdeji ýa-da çykdajy goş', accName:'Hasap', accNamePh:'Bank ýa-da hasap ady', income:'Girdeji', expense:'Çykdajy', errAcc:'Hasabyň adyny ýaz.',
  emptyAcc:'Entek hasap ýok. Aşakdaky düwmä bas, hasaba at ber we ilkinji girdejiňi ýa-da çykdajyňy ýaz.',
+ cap:'Tölegleri tut', capOn:'Aç', capOff:'Öçür', capAccess:'Bildirişlere rugsat ber', onWord:'Açyk',
+ capAccessHint:'Android sanaw görkezer: Hasap-y aç. Düwme çal reňkde bolsa, telefonyň programma sazlamalarynda Hasap-y aç, \u22ee belgisine bas we \u201cÇäklendirilen sazlamalara rugsat ber\u201d saýla, soň gaýtadan synanyş.',
+ capMode:'Töleg görlende', capAsk:'Menden sora', capAuto:'Awtomatik goş', capOthers:'Bank programmalaryny hem oka', capAcc:'Goşuljak hasap',
+ capNote:'Hasap Google Wallet töleg bildirişlerini okaýar we olary çykdajy hökmünde goşýar. Hiç zat telefonyňdan çykmaýar. Täze tölegler Hasap-y açanyňda görünýär.',
+ capYes:'Bildirişlere rugsat: berildi', capNo:'Bildirişlere rugsat: entek berilmedi',
+ inboxN:'Seredilmeli {n} töleg', inboxTitle:'Seredilmeli tölegler', inboxAdd:'Goş', inboxAll:'Hemmesini goş', capAdded:'Goşulan töleg: {n}',
  tabMain:'Adamlar', tabFam:'Maşgala', toFam:'Maşgala geçir', toMain:'Maşgaladan çykar', movedFam:'Maşgala geçirildi', movedMain:'Adamlara geçirildi',
  emptyFam:'Maşgalada entek hiç kim ýok. Bir adamy açyp “Maşgala geçir” düwmesine bas ýa-da şu goýmadan bergi goş.',
  tmtRate:'TMT kursy', tmtAuto:'Awtomatik (resmi kurs)', tmtHint:'1 ABŞ dollary näçe TMT. Awtomatik kurs üçin boş goý.',
@@ -338,6 +357,10 @@ function clean(d){
   return {currency:def, lang:d.lang==='tr'||d.lang==='en'||d.lang==='tk'?d.lang:null,
     theme:d.theme==='light'||d.theme==='dark'?d.theme:'system', conv:!!d.conv, palette:PALS[d.palette]?d.palette:'phone',
     tmt: typeof d.tmt==='number' && d.tmt>0 && isFinite(d.tmt) ? d.tmt : null,
+    cap: {on:!!(d.cap&&d.cap.on), auto:!!(d.cap&&d.cap.auto), others:!!(d.cap&&d.cap.others), acc:d.cap&&typeof d.cap.acc==='string'?d.cap.acc:''},
+    inbox: Array.isArray(d.inbox) ? d.inbox.filter(function(c){return c && typeof c.amount==='number' && c.amount>0 && typeof c.cur==='string';})
+      .map(function(c){return {id:String(c.id||uid()),time:+c.time||Date.now(),amount:Math.round(c.amount),cur:c.cur.slice(0,6),note:String(c.note||'').slice(0,80),app:String(c.app||'').slice(0,40)};}).slice(-60) : [],
+    seen: Array.isArray(d.seen) ? d.seen.filter(function(x){return Array.isArray(x)&&x.length===3;}).slice(-40) : [],
     people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam, acc:!!p.acc, phone:typeof p.phone==='string'?p.phone.slice(0,24):'',
       entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def),
         note:typeof e.note==='string'?e.note.slice(0,120):'', date:typeof e.date==='number'?e.date:Date.now()};})};})};
@@ -452,6 +475,8 @@ function countTo(el,to,cu){
   })(performance.now());
 }
 function renderHome(){
+  $('inboxBtn').hidden = !S.inbox.length;
+  $('inboxBtn').textContent = t('inboxN',{n:S.inbox.length})+' \u2192';
   var used = usedCurs();
   var conv = !!S.conv && haveRates();
   var curs = conv ? used.concat([S.currency],COMMON).filter(function(c,i,a){return a.indexOf(c)===i;}) : used;
@@ -502,7 +527,7 @@ function renderHome(){
     return '<li style="animation-delay:'+Math.min(i,8)*35+'ms"><button class="row" data-id="'+esc(r.p.id)+'">'+
       '<span class="av" style="'+avStyle(r.p.name)+'">'+esc(initials(r.p.name))+'</span>'+
       '<span class="who"><span class="name">'+esc(r.p.name)+'</span><span class="sub">'+esc(sub)+'</span></span>'+
-      '<span class="amt num '+cls(r.b)+'">'+esc(money(r.b,cu))+'</span>'+
+      '<span class="amt num '+cls(r.b)+'">'+esc((isAcc&&r.b<0?'\u2212':'')+money(r.b,cu))+'</span>'+
       '<span class="bar '+cls(r.b)+'"><i style="width:'+w+'%"></i></span>'+
       '</button></li>';
   }).join('');
@@ -525,7 +550,7 @@ function renderDetail(){
     '<div class="dname">'+esc(p.name)+'</div>'+(p.acc?'<div class="tag">'+esc(t('tabAcc'))+'</div>':p.fam?'<div class="tag">'+esc(t('tabFam'))+'</div>':'')+
     cs.map(function(c){ var b=bal(p,c);
       return '<div class="label">'+esc(p.acc?t('accBal'):b>0?t('owesYou'):b<0?t('youOwe'):t('allSettled'))+'</div>'+
-             '<div class="dbal num '+cls(b)+(cs.length>1?' small':'')+'">'+esc(money(b,c))+'</div>';}).join('')+
+             '<div class="dbal num '+cls(b)+(cs.length>1?' small':'')+'">'+esc((p.acc&&b<0?'\u2212':'')+money(b,c))+'</div>';}).join('')+
     '<div class="acts"><button class="btn primary" id="addHere">'+esc(t('addEntry'))+'</button>'+
       (any&&!p.acc?'<button class="btn" id="settle">'+esc(t('settle'))+'</button>':'')+'</div>'+
     '<div class="label">'+esc(t('history'))+'</div>'+
@@ -626,6 +651,7 @@ function menuSheet(){
       return '<button type="button" data-pal="'+k+'" aria-pressed="'+(S.palette===k)+'"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:'+dot+'"></i>'+esc(t('pal_'+k))+'</button>';}).join('')+'</div></div>'+
     '<button id="mCur">'+esc(t('defCur'))+'<small>'+esc(S.currency)+'</small></button>'+
     '<button id="mTmt">'+esc(t('tmtRate'))+'<small>'+esc(S.tmt?'1 $ = '+S.tmt.toLocaleString(loc(),{maximumFractionDigits:4})+' TMT':t('tmtAuto'))+'</small></button>'+
+    (A&&A.takeCaptured?'<button id="mCap">'+esc(t('cap'))+'<small>'+esc(S.cap.on?t('onWord'):t('autoOff'))+'</small></button>':'')+
     (a?'<button id="mAuto">'+esc(t('auto'))+'<small>'+esc(a.enabled?t('autoOn',{t:pad(a.hour)+':'+pad(a.minute)}):t('autoOff'))+'</small></button>':'')+
     (A&&A.addWidget?'<button id="mWidget">'+esc(t('widget'))+'<small>'+esc(t('widgetS'))+'</small></button>':'')+
     (A?'<button id="mExp">'+esc(t('exp'))+'<small>'+esc(t('expS'))+'</small></button>'+
@@ -721,7 +747,90 @@ function summaryText(){
   return out.join('\n');
 }
 
+
+/* ---------- payment capture ---------- */
+/* Android keeps the text of payment notifications (Google Wallet, optionally bank apps).
+   Here each one is read for an amount and a currency and becomes an expense. */
+var CUR_WORDS = [['zł','zł'],['zl','zł'],['pln','zł'],['€','€'],['eur','€'],['$','$'],['usd','$'],['₺','₺'],['try','₺'],['tl','₺'],['tmt','TMT'],['£','£'],['gbp','£']];
+function parsePayment(n){
+  var title=String(n.title||''), text=String(n.text||''), all=(title+' \n '+text);
+  var num='(\\d{1,3}(?:[ \\u00a0\\u202f.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)';
+  var cur='(zł|zl|PLN|€|EUR|\\$|USD|₺|TRY|TL|TMT|£|GBP)';
+  var m=new RegExp(num+'\\s?'+cur+'(?![A-Za-z])','i').exec(all), amtStr, curStr, hit;
+  if(m){ amtStr=m[1]; curStr=m[2]; hit=m[0]; }
+  else { m=new RegExp('(?:^|[^A-Za-z])('+cur+'\\s?'+num+')','i').exec(all); if(!m) return null; hit=m[1]; curStr=m[2]; amtStr=m[3]; }
+  var s=amtStr.replace(/[ \u00a0\u202f]/g,''), dec=/[.,]\d{1,2}$/.exec(s);
+  var whole=(dec?s.slice(0,dec.index):s).replace(/[.,]/g,''), frac=dec?dec[0].slice(1):'';
+  var cents=Math.round(parseFloat(whole+'.'+(frac||'0'))*100);
+  if(!isFinite(cents) || cents<=0 || cents>=1e11) return null;
+  var cu=null; CUR_WORDS.forEach(function(w){ if(!cu && w[0]===curStr.toLowerCase()) cu=w[1]; });
+  if(!cu) return null;
+  var rest=function(x){ return x.replace(hit,' ').replace(/[•*·.]{2,}\s?\d{2,4}/g,' ').replace(/\s+/g,' ').replace(/^[\s·•,:;-]+|[\s·•,:;-]+$/g,''); };
+  var note=[rest(title),rest(text)].filter(function(x){return x;}).join(' · ').slice(0,80) || String(n.app||'');
+  return {id:uid(), time:+n.time||Date.now(), amount:cents, cur:cu, note:note, app:String(n.app||'').slice(0,40)};
+}
+function capAccount(create){
+  var p = S.cap.acc ? find(S.cap.acc) : null;
+  if(p && p.acc) return p;
+  p = byName('Google Pay',true);
+  if(!p && create){ p={id:uid(),name:'Google Pay',acc:true,fam:false,phone:'',entries:[]}; S.people.push(p); }
+  return p;
+}
+function addCaptured(c){
+  var p=capAccount(true);
+  p.entries.push({id:uid(),amount:-c.amount,cur:c.cur,note:c.note,date:c.time});
+}
+function takeCaptured(){
+  if(!A || !A.takeCaptured) return;
+  var raw=[]; try{ raw=JSON.parse(A.takeCaptured())||[]; }catch(e){}
+  if(!raw.length) return;
+  var added=0, changed=false;
+  raw.forEach(function(n){
+    var c=parsePayment(n); if(!c) return;
+    /* the wallet and the bank often both announce one payment: keep the first */
+    var dup = S.seen.some(function(x){return x[0]===c.amount && x[1]===c.cur && Math.abs(x[2]-c.time)<180000;});
+    if(dup) return;
+    S.seen.push([c.amount,c.cur,c.time]); if(S.seen.length>40) S.seen.shift();
+    changed=true;
+    if(S.cap.auto){ addCaptured(c); added++; } else S.inbox.push(c);
+  });
+  if(S.inbox.length>60) S.inbox=S.inbox.slice(-60);
+  if(changed){ persist(); if(ui.sheet==='inbox') inboxSheet(); else if(!ui.sheet) show(); }
+  if(added) toast(t('capAdded',{n:added}));
+}
+function inboxSheet(){
+  if(!S.inbox.length){ closeSheet(); show(); return; }
+  openSheet('inbox','<h2>'+esc(t('inboxTitle'))+'</h2>'+
+    S.inbox.slice().reverse().map(function(c){
+      return '<div class="entry" style="grid-template-columns:1fr auto auto"><span class="who"><span class="name">'+esc(c.note)+'</span>'+
+        '<span class="sub">'+esc(stamp(c.time))+' \u00b7 <b class="out num">\u2212'+esc(money(c.amount,c.cur))+'</b></span></span>'+
+        '<button class="btn primary" data-cadd="'+esc(c.id)+'" style="flex:none;padding:9px 14px">'+esc(t('inboxAdd'))+'</button>'+
+        '<button class="btn" data-cdel="'+esc(c.id)+'" style="flex:none;padding:9px 12px">\u2715</button></div>';
+    }).join('')+
+    '<div style="height:14px"></div><button class="btn primary" id="cAll" style="width:100%">'+esc(t('inboxAll'))+'</button>');
+}
+function captureSheet(){
+  var granted=false; try{ granted=!!A.captureGranted(); }catch(e){}
+  var accs=S.people.filter(function(p){return p.acc;}), target=capAccount(false);
+  function seg(attr,cur,items){return '<div class="seg">'+items.map(function(i){
+    return '<button data-'+attr+'="'+i[0]+'" aria-pressed="'+(i[0]===cur)+'">'+esc(i[1])+'</button>';}).join('')+'</div>';}
+  openSheet('cap','<h2>'+esc(t('cap'))+'</h2>'+
+    '<div class="status">'+esc(S.cap.on?t('onWord'):t('autoOff'))+' \u00b7 '+esc(granted?t('capYes'):t('capNo'))+'</div>'+
+    '<p class="note">'+esc(t('capNote'))+'</p>'+
+    '<div class="opt"><span>'+esc(t('capMode'))+'</span>'+seg('cmode',S.cap.auto?'auto':'ask',[['ask',t('capAsk')],['auto',t('capAuto')]])+'</div>'+
+    '<div class="opt"><span>'+esc(t('capOthers'))+'</span>'+seg('coth',S.cap.others?'1':'0',[['0',t('autoOff')],['1',t('onWord')]])+'</div>'+
+    '<div class="opt" style="border:0"><span>'+esc(t('capAcc'))+'</span><div class="chips" style="margin:0">'+
+      (target||accs.length?'':'<button type="button" aria-pressed="true">Google Pay</button>')+
+      accs.map(function(p){return '<button type="button" data-cacc="'+esc(p.id)+'" aria-pressed="'+(!!target&&target.id===p.id)+'">'+esc(p.name)+'</button>';}).join('')+'</div></div>'+
+    '<div class="stack">'+
+      (granted?'':'<button class="btn primary" id="capAccess">'+esc(t('capAccess'))+'</button>')+
+      '<button class="btn '+(S.cap.on||!granted?'':'primary')+'" id="capToggle">'+esc(S.cap.on?t('capOff'):t('capOn'))+'</button></div>'+
+    (granted?'':'<p class="hint" style="color:var(--muted);font-size:13px;line-height:1.45;margin:12px 0 0">'+esc(t('capAccessHint'))+'</p>'));
+}
+function syncCapture(){ try{ if(A && A.setCapture) A.setCapture(!!S.cap.on, !!S.cap.others); }catch(e){} }
+
 /* ---------- events ---------- */
+$('inboxBtn').onclick=inboxSheet;
 $('fab').onclick=function(){addSheet(null);};
 $('menuBtn').onclick=menuSheet;
 $('scrim').onclick=closeSheet;
@@ -782,6 +891,24 @@ $('sheet').onclick=function(e){
   else if(b.dataset.c){ $('cur').value=b.dataset.c; }
   else if(b.id==='curSave'){ var c=$('cur').value.trim(); if(c){S.currency=c.slice(0,6);persist();} closeSheet(); show(); }
   else if(b.id==='mAuto') autoSheet();
+  else if(b.id==='mCap') captureSheet();
+  else if(b.id==='capAccess'){ A.openNotifyAccess(); }
+  else if(b.id==='capToggle'){
+    var ok=false; try{ ok=!!A.captureGranted(); }catch(x){}
+    if(!S.cap.on && !ok){ A.openNotifyAccess(); return; }
+    S.cap.on=!S.cap.on; persist(); syncCapture(); captureSheet();
+  }
+  else if(b.dataset.cmode){ S.cap.auto=b.dataset.cmode==='auto'; persist(); captureSheet(); }
+  else if(b.dataset.coth){ S.cap.others=b.dataset.coth==='1'; persist(); syncCapture(); captureSheet(); }
+  else if(b.dataset.cacc){ S.cap.acc=b.dataset.cacc; persist(); captureSheet(); }
+  else if(b.dataset.cadd || b.dataset.cdel || b.id==='cAll'){
+    var keep=[];
+    S.inbox.forEach(function(c){
+      if(b.id==='cAll' || c.id===b.dataset.cadd) addCaptured(c);
+      else if(c.id!==b.dataset.cdel) keep.push(c);
+    });
+    S.inbox=keep; persist(); inboxSheet(); if(!S.inbox.length) show();
+  }
   else if(b.id==='mTmt') tmtSheet();
   else if(b.id==='waSave'){ var wp=find(ui.person); if(wp){ wp.phone=$('waIn').value.trim().slice(0,24); persist(); } closeSheet(); show(); }
   else if(b.id==='mWidget'){ closeSheet(); A.addWidget(); }
@@ -803,7 +930,7 @@ $('sheet').addEventListener('keydown',function(e){ if(e.key==='Enter' && $('fSav
 
 /* ---------- native ---------- */
 window.onBack=function(){
-  if(ui.sheet){ if(ui.sheet==='auto'||ui.sheet==='cur'||ui.sheet==='tmt') menuSheet(); else closeSheet(); return true; }
+  if(ui.sheet){ if(ui.sheet==='auto'||ui.sheet==='cur'||ui.sheet==='tmt'||ui.sheet==='cap') menuSheet(); else closeSheet(); return true; }
   if(ui.person){ ui.person=null; show(); return true; }
   return false;
 };
@@ -840,6 +967,7 @@ function onProposal(raw){
 window.onNative=function(ev,payload){
   if(ev==='toast'){ var k='n_'+payload; toast(L.en[k]?t(k):payload); if(ui.sheet==='auto') autoSheet(); }
   else if(ev==='auto'){ if(ui.sheet==='auto') autoSheet(); }
+  else if(ev==='captured'){ takeCaptured(); if(ui.sheet==='cap') captureSheet(); }
   else if(ev==='person'){ openPerson(payload); }
   else if(ev==='add'){ openAdd(payload); }
   else if(ev==='proposal'){ onProposal(payload); }
@@ -871,6 +999,7 @@ fillPhones();
 try{ if(A && A.getRates) setRates(A.getRates()); }catch(e){}
 if(!haveRates() || Date.now()-(RATES.time||0) > 12*3600*1000) refreshRates();
 applyTheme(); show();
+syncCapture(); takeCaptured();
 try{ var pp = A && A.takePendingPerson ? A.takePendingPerson() : ''; if(pp) openPerson(pp); }catch(e){}
 try{ var pa = A && A.takePendingAdd ? A.takePendingAdd() : ''; if(pa) openAdd(pa); }catch(e){}
 try{ var pr = A && A.takePendingProposal ? A.takePendingProposal() : ''; if(pr) onProposal(pr); }catch(e){}
