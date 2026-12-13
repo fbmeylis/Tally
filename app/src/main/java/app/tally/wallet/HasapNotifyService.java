@@ -26,8 +26,8 @@ import java.util.Set;
  * service keeps the text of those notifications in a small file. The app reads
  * the file when it opens and turns each payment into an expense.
  *
- * It only looks at Google Wallet / Google Pay, and at other apps (bank apps)
- * only when the user switched that on. Chat and mail apps are always ignored.
+ * It only looks at Google Wallet / Google Pay, Yapı Kredi and PeoPay (Bank
+ * Pekao), and at other apps only when the user switched that on. Chat and mail apps are always ignored.
  * Nothing is sent anywhere.
  */
 public class HasapNotifyService extends NotificationListenerService {
@@ -40,6 +40,10 @@ public class HasapNotifyService extends NotificationListenerService {
             "com.google.android.apps.walletnfcrel",      // Google Wallet
             "com.google.android.apps.nbu.paisa.user",    // Google Pay
             "com.google.android.gms"));                  // tap-to-pay receipts on some phones
+    /** Bank apps that are always read while capture is on. */
+    private static final Set<String> BANKS = new HashSet<>(Arrays.asList(
+            "com.ykb.android",            // Yapı Kredi Mobile
+            "softax.pekao.powerpay"));    // PeoPay (Bank Pekao)
     private static final Set<String> NEVER = new HashSet<>(Arrays.asList(
             "com.whatsapp", "com.whatsapp.w4b", "org.telegram.messenger", "com.facebook.orca",
             "com.facebook.katana", "com.instagram.android", "com.google.android.gm",
@@ -63,7 +67,8 @@ public class HasapNotifyService extends NotificationListenerService {
                 return;
             }
             boolean wallet = WALLETS.contains(pkg);
-            if (!wallet && !sp.getBoolean("cap_others", false)) {
+            boolean bank = BANKS.contains(pkg);
+            if (!wallet && !bank && !sp.getBoolean("cap_others", false)) {
                 return;
             }
             Notification n = sbn.getNotification();
