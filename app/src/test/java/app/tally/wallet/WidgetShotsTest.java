@@ -238,6 +238,36 @@ public class WidgetShotsTest {
         }
     }
 
+    /**
+     * Android 8 to 11 can't recolour shapes or carry the list inside the widget, so the widgets
+     * take a different path there: built-in colours, and a list fed by a service.
+     */
+    @Test
+    @Config(sdk = 30, qualifiers = "w411dp-h891dp-xhdpi")
+    public void picturesOnAndroid11() throws Exception {
+        wallet("sunset", "system", "en", false);
+        String[] tabs = {null, null, "main", "main", null, "acc"};
+        for (int k = 0; k < KIND.length; k++) {
+            HasapWidget.Data d = HasapWidget.compute(c, tabs[k]);
+            RemoteViews views = HasapWidget.view(c, k, d, SPACE[k][0], SPACE[k][1]);
+            View v;
+            try {
+                v = shot("7-android11-" + KIND[k], views, SPACE[k][0], SPACE[k][1]);
+            } catch (Exception e) {
+                // The dashboard's list needs a running home screen to connect to its service.
+                if (k != HasapWidget.DASHBOARD) {
+                    throw e;
+                }
+                continue;
+            }
+            if (v.findViewById(R.id.w_fig) != null) {
+                assertEquals(KIND[k], View.VISIBLE, v.findViewById(R.id.w_fig).getVisibility());
+            }
+        }
+        assertEquals(3, ((ViewGroup) shot("7-android11-top-again", HasapWidget.view(c, HasapWidget.TOP,
+                HasapWidget.compute(c, null), 340, 190), 340, 190).findViewById(R.id.w_rows)).getChildCount());
+    }
+
     @Test
     public void figureIsStretchedToItsSpace() throws Exception {
         wallet("phone", "system", "en", false);
