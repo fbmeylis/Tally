@@ -69,13 +69,46 @@
         <receiver
             android:name=".HasapWidgetBar"
             android:exported="true"
-            android:label="Hasap bar">
+            android:label="Hasap quick add">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hasap_widget_bar" />
+        </receiver>
+        <receiver
+            android:name=".HasapWidgetStrip"
+            android:exported="true"
+            android:label="Hasap total">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hasap_widget_strip" />
+        </receiver>
+        <receiver
+            android:name=".HasapWidgetTop"
+            android:exported="true"
+            android:label="Hasap top three">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hasap_widget_top" />
+        </receiver>
+        <receiver
+            android:name=".HasapWidgetSpend"
+            android:exported="true"
+            android:label="Hasap spending">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hasap_widget_spend" />
         </receiver>
         <service
             android:name=".HasapWidgetService"

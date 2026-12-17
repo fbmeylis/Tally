@@ -1,36 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compact widget: section and currency chips above one total panel. -->
+<!-- Mini: one colour block. Section and currency chips, then the figure stretched across. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
+    android:background="@drawable/widget_bg_acc"
     android:orientation="vertical"
-    android:paddingLeft="12dp"
+    android:paddingLeft="14dp"
     android:paddingTop="12dp"
-    android:paddingRight="12dp"
+    android:paddingRight="14dp"
     android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
         <TextView
             android:id="@+id/w_tab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/widget_tab_on"
+            android:layout_marginLeft="0dp"
+            android:background="@drawable/widget_chip_line"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingLeft="11dp"
-            android:paddingTop="5dp"
-            android:paddingRight="11dp"
-            android:paddingBottom="5dp"
+            android:minWidth="30dp"
+            android:paddingLeft="9dp"
+            android:paddingTop="4dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="4dp"
             android:text="People"
-            android:textColor="@color/w_bg"
+            android:textColor="@color/w_on_acc"
             android:textSize="12sp"
             android:textStyle="bold" />
         <TextView
@@ -41,82 +42,47 @@
             android:id="@+id/w_cur"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_chip"
+            android:layout_marginLeft="5dp"
+            android:background="@drawable/widget_chip_line"
             android:gravity="center"
             android:maxLines="1"
-            android:minWidth="34dp"
-            android:paddingLeft="10dp"
-            android:paddingTop="5dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="5dp"
+            android:minWidth="30dp"
+            android:paddingLeft="9dp"
+            android:paddingTop="4dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="4dp"
             android:text="zł"
-            android:textColor="@color/w_fg"
-            android:textSize="13sp"
+            android:textColor="@color/w_on_acc"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/w_hero"
+    <TextView
+        android:id="@+id/w_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="You are owed"
+        android:textColor="@color/w_on_acc"
+        android:textSize="12sp" />
+    <ImageView
+        android:id="@+id/w_fig"
+        android:scaleType="fitStart"
+        android:visibility="gone"
+        android:contentDescription="@null"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_panel"
-        android:gravity="center_vertical"
-        android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="10dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:id="@+id/w_label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.75"
-            android:maxLines="1"
-            android:text="NET BALANCE"
-            android:textColor="@color/w_fg"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
-        <TextView
-            android:id="@+id/w_net"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="0.00"
-            android:textColor="@color/w_fg"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-        <ProgressBar
-            android:id="@+id/w_beam"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="5dp"
-            android:indeterminate="false"
-            android:max="1000"
-            android:progress="500"
-            android:progressDrawable="@drawable/widget_beam" />
-
-        <TextView
-            android:id="@+id/w_in"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:maxLines="1"
-            android:textColor="@color/w_in"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_out"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textColor="@color/w_out"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+        android:layout_marginTop="4dp"
+        android:layout_weight="1" />
+    <TextView
+        android:id="@+id/w_net"
+        android:fontFamily="@font/anybody_head"
+        android:maxLines="1"
+        android:text="+12,480.00 zł"
+        android:textColor="@color/w_on_acc"
+        android:textSize="21sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 </LinearLayout>

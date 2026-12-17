@@ -10,8 +10,8 @@ android {
         applicationId 'app.tally.wallet'
         minSdk 26
         targetSdk 34
-        versionCode 22
-        versionName '1.21'
+        versionCode 23
+        versionName '1.22'
     }
 
     // One fixed key, kept in the project, so every build can be installed
@@ -44,4 +44,23 @@ android {
         checkReleaseBuilds false
         abortOnError false
     }
+
+    // The widget pictures (see WidgetShotsTest) are drawn with Android's own code on the build machine.
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                systemProperty 'shots.dir', "${rootDir}/widget-shots"
+                testLogging {
+                    events 'passed', 'failed'
+                    exceptionFormat 'full'
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
 }

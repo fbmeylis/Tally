@@ -319,7 +319,7 @@ en:{
  n_no_contacts_app:'No contacts app found', n_no_picker:'No file picker found', n_no_name:'That contact has no name',
  n_nothing_to_share:'Nothing can receive the summary',
  sOwesYou:'{n} owes you {a}', sYouOwe:'You owe {n} {a}', sAllSettled:'Everything is settled.',
- widget:'Add home screen widget', widgetS:'Balance and biggest debts on your home screen.', n_widget_manual:'Long-press your home screen, then choose Widgets > Hasap.',
+ widget:'Add home screen widget', widgetS:'Six kinds to choose from.', wk0:'Dashboard', wk0S:'Sections, the balance and everyone in a list. Large.', wk1:'Mini', wk1S:'One balance on a colour block. Small square.', wk2:'Quick add', wk2S:'Your last three people and accounts, one tap to add.', wk3:'Total', wk3S:'What people owe you, across one row.', wk4:'Top three', wk4S:'The three biggest balances, ranked.', wk5:'Spending', wk5S:'This month’s expenses and where they went.', n_widget_manual:'Long-press your home screen, then choose Widgets > Hasap.',
  tabAcc:'Accounts', accTotal:'Total funds', accIn:'Income', accOut:'Expenses', accBal:'balance', accAdd:'Add income or expense', accName:'Account', accNamePh:'Bank or account name', income:'Income', expense:'Expense', errAcc:'Enter an account name.',
  emptyAcc:'No accounts yet. Tap + below, name an account and enter your first income or expense.',
  cap:'Capture payments', capOn:'Turn on', capOff:'Turn off', capAccess:'Allow notification access', onWord:'On',
@@ -373,7 +373,7 @@ tr:{
  n_no_contacts_app:'Rehber uygulaması bulunamadı', n_no_picker:'Dosya seçici bulunamadı', n_no_name:'Bu kişinin adı yok',
  n_nothing_to_share:'Özeti alabilecek uygulama yok',
  sOwesYou:'{n} sana {a} borçlu', sYouOwe:'{n} kişisine {a} borçlusun', sAllSettled:'Tüm hesaplar kapalı.',
- widget:'Ana ekrana widget ekle', widgetS:'Bakiye ve en büyük borçlar ana ekranında.', n_widget_manual:'Ana ekrana uzun bas, sonra Widget’lar > Hasap’ı seç.',
+ widget:'Ana ekrana widget ekle', widgetS:'Altı farklı widget arasından seç.', wk0:'Pano', wk0S:'Bölümler, bakiye ve herkes listede. Büyük.', wk1:'Mini', wk1S:'Renkli blokta tek bakiye. Küçük kare.', wk2:'Hızlı ekle', wk2S:'Son üç kişi ve hesap, tek dokunuşla ekle.', wk3:'Toplam', wk3S:'Sana borçlu olunan toplam, tek satırda.', wk4:'İlk üç', wk4S:'En büyük üç bakiye, sıralı.', wk5:'Harcama', wk5S:'Bu ayın giderleri ve nereye gittikleri.', n_widget_manual:'Ana ekrana uzun bas, sonra Widget’lar > Hasap’ı seç.',
  tabAcc:'Hesaplar', accTotal:'Toplam varlık', accIn:'Gelir', accOut:'Gider', accBal:'bakiye', accAdd:'Gelir ya da gider ekle', accName:'Hesap', accNamePh:'Banka ya da hesap adı', income:'Gelir', expense:'Gider', errAcc:'Bir hesap adı yaz.',
  emptyAcc:'Henüz hesap yok. Aşağıdaki + düğmesine dokun, hesaba ad ver ve ilk gelirini ya da giderini gir.',
  cap:'Ödemeleri yakala', capOn:'Aç', capOff:'Kapat', capAccess:'Bildirim erişimine izin ver', onWord:'Açık',
@@ -447,7 +447,7 @@ tk:{
  tabMain:'Adamlar', tabFam:'Maşgala', toFam:'Maşgala geçir', toMain:'Maşgaladan çykar', movedFam:'Maşgala geçirildi', movedMain:'Adamlara geçirildi',
  emptyFam:'Maşgalada entek hiç kim ýok. Bir adamy açyp “Maşgala geçir” düwmesine bas ýa-da şu goýmadan bergi goş.',
  tmtRate:'TMT kursy', tmtAuto:'Awtomatik (resmi kurs)', tmtHint:'1 ABŞ dollary näçe TMT. Awtomatik kurs üçin boş goý.',
- widget:'Baş ekrana widget goş', widgetS:'Galyndy we iň uly bergiler baş ekranda.', n_widget_manual:'Baş ekrana uzak bas, soň Widgetler > Hasap saýla.'
+ widget:'Baş ekrana widget goş', widgetS:'Alty dürli widgetden saýla.', wk0:'Esasy tagta', wk0S:'Bölümler, galyndy we hemmeler sanawda. Uly.', wk1:'Mini', wk1S:'Reňkli blokda bir galyndy. Kiçi inedördül.', wk2:'Çalt goş', wk2S:'Soňky üç adam we hasap, bir basyşda goş.', wk3:'Jemi', wk3S:'Saňa bergili jemi, bir setirde.', wk4:'Ilkinji üç', wk4S:'Iň uly üç galyndy, tertip boýunça.', wk5:'Çykdajylar', wk5S:'Şu aýyň çykdajylary we nirä gidendigi.', n_widget_manual:'Baş ekrana uzak bas, soň Widgetler > Hasap saýla.'
 }};
 function lang(){ if(L[S.lang]) return S.lang; var n=(navigator.language||'en').toLowerCase().slice(0,2); return L[n]?n:'en'; }
 function loc(){var l=lang(); return l==='tr'?'tr-TR':l==='tk'?'tk-TM':'en-GB';}
@@ -815,6 +815,10 @@ function menuSheet(){
        '<button id="mImp">'+esc(t('imp'))+'<small>'+esc(t('impS'))+'</small></button>'+
        '<button id="mKeep">'+esc(t('keep'))+'<small>'+esc(t('keepS'))+'</small></button>':'')+
     '</div>');
+}
+function widgetSheet(){
+  openSheet('widgets','<h2>'+esc(t('widget'))+'</h2><div class="menu">'+[0,1,2,3,4,5].map(function(k){
+    return '<button data-wk="'+k+'">'+esc(t('wk'+k))+'<small>'+esc(t('wk'+k+'S'))+'</small></button>';}).join('')+'</div>');
 }
 function autoSheet(){
   var a = autoState(); if(!a) return;
@@ -1235,7 +1239,8 @@ $('sheet').onclick=function(e){
   }
   else if(b.id==='mTmt') tmtSheet();
   else if(b.id==='waSave'){ var wp=find(ui.person); if(wp){ wp.phone=$('waIn').value.trim().slice(0,24); persist(); } closeSheet(); show(); }
-  else if(b.id==='mWidget'){ closeSheet(); A.addWidget(); }
+  else if(b.id==='mWidget'){ if(A.addWidgetKind) widgetSheet(); else { closeSheet(); A.addWidget(); } }
+  else if(b.dataset.wk){ closeSheet(); A.addWidgetKind(+b.dataset.wk); }
   else if(b.id==='tmtSave'){
     var raw=$('tmt').value.replace(/\s/g,'').replace(',','.'), v=parseFloat(raw);
     S.tmt = raw && isFinite(v) && v>0 ? v : null; persist(); show(); menuSheet();

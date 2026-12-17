@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_desc">Full dashboard: sections, totals and a scrolling list.</string>
-    <string name="widget_small_desc">Compact: one total with section and currency chips.</string>
-    <string name="widget_bar_desc">Quick add: total, your last three people and your last accounts.</string>
-    <color name="w_bg">#D8ECE7</color>
-    <color name="w_fg">#0C2B27</color>
+    <string name="widget_desc">Dashboard: sections, the balance, and everyone in a scrolling list.</string>
+    <string name="widget_small_desc">Mini: one balance on a colour block.</string>
+    <string name="widget_bar_desc">Quick add: the balance, your last three people and your last accounts.</string>
+    <string name="widget_strip_desc">Total: what people owe you overall, across one row.</string>
+    <string name="widget_top_desc">Top three: the biggest balances, ranked.</string>
+    <string name="widget_spend_desc">Spending: this month\'s expenses and where they went.</string>
+    <!-- Used as they are below Android 12. From Android 12 the widgets are recoloured to the colour set chosen in the app. -->
+    <color name="w_base">#FBFCFA</color>
+    <color name="w_ink">#151A1B</color>
+    <color name="w_muted">#646C6F</color>
+    <color name="w_acc">#1F5C55</color>
+    <color name="w_on_acc">#FFFFFF</color>
     <color name="w_in">#0E6B55</color>
     <color name="w_out">#B8452C</color>
+    <color name="w_in_fill">#240E6B55</color>
+    <color name="w_out_fill">#24B8452C</color>
     <color name="w_chip">#1A000000</color>
 </resources>

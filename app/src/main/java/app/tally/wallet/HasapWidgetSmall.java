@@ -5,7 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.os.Bundle;
 
-/** Compact square widget. All drawing and tap handling lives in HasapWidget. */
+/** Mini widget: one balance on a colour block. All drawing and tap handling lives in HasapWidget. */
 public class HasapWidgetSmall extends AppWidgetProvider {
 
     @Override

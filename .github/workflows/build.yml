@@ -2,7 +2,8 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master]
+    # main publishes a release; a branch named try/... only builds and draws the widgets
+    branches: [main, master, 'try/**']
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,7 @@ jobs:
           path: Hasap.apk
 
       - name: Publish to Releases
+        if: github.ref_name == 'main' || github.ref_name == 'master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,3 +51,25 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           sleep 5
           gh release create latest Hasap.apk --title "Hasap $V (latest)" --notes "Download Hasap.apk on your phone and open it to install." --target "$GITHUB_SHA"
+
+      # Draws every home screen widget and keeps the pictures on the "widget-shots" branch.
+      # Never blocks a release: the APK above is already published.
+      - name: Draw the widgets
+        continue-on-error: true
+        run: gradle --no-daemon testDebugUnitTest 2>&1 | tee widget-test.log | tail -n 80
+
+      - name: Keep the widget pictures
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/shots
+          cp widget-shots/* /tmp/shots/ 2>/dev/null || true
+          tail -n 400 widget-test.log > /tmp/shots/test-log.txt 2>/dev/null || true
+          cp app/build/test-results/testDebugUnitTest/*.xml /tmp/shots/ 2>/dev/null || true
+          git switch --orphan widget-shots
+          git rm -rfq --cached . 2>/dev/null || true
+          git clean -fdxq
+          cp /tmp/shots/* .
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Widget pictures for $GITHUB_SHA"
+          git push -f origin widget-shots

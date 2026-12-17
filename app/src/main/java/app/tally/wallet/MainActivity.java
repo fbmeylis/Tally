@@ -508,14 +508,20 @@ public class MainActivity extends Activity {
             return d == null ? "" : d;
         }
 
-        /** Asks the launcher to place the widget on the home screen. */
+        /** Asks the launcher to place the dashboard widget on the home screen. */
         @JavascriptInterface
         public void addWidget() {
+            addWidgetKind(HasapWidget.DASHBOARD);
+        }
+
+        /** Asks the launcher to place one of the six widgets (numbered as in HasapWidget) on the home screen. */
+        @JavascriptInterface
+        public void addWidgetKind(final int kind) {
             runOnUiThread(() -> {
                 try {
                     AppWidgetManager m = AppWidgetManager.getInstance(MainActivity.this);
                     if (m.isRequestPinAppWidgetSupported()) {
-                        m.requestPinAppWidget(new ComponentName(MainActivity.this, HasapWidget.class), null, null);
+                        m.requestPinAppWidget(new ComponentName(MainActivity.this, HasapWidget.provider(kind)), null, null);
                     } else {
                         emit("toast", "widget_manual");
                     }

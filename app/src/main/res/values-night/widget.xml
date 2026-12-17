@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="w_bg">#1D4640</color>
-    <color name="w_fg">#CDEFE8</color>
+    <color name="w_base">#181C1E</color>
+    <color name="w_ink">#ECEFED</color>
+    <color name="w_muted">#929B9E</color>
+    <color name="w_acc">#8AD6C8</color>
+    <color name="w_on_acc">#06302B</color>
     <color name="w_in">#56C7A6</color>
     <color name="w_out">#F08D73</color>
+    <color name="w_in_fill">#3056C7A6</color>
+    <color name="w_out_fill">#30F08D73</color>
     <color name="w_chip">#26FFFFFF</color>
 </resources>

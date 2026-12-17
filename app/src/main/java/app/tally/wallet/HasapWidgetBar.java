@@ -5,7 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.os.Bundle;
 
-/** One-line widget. All drawing and tap handling lives in HasapWidget. */
+/** Quick add widget: the balance, the last people and accounts. All drawing and tap handling lives in HasapWidget. */
 public class HasapWidgetBar extends AppWidgetProvider {
 
     @Override

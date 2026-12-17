@@ -1,159 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dashboard widget: options, section tabs, a total panel and a scrolling list. -->
+<!-- Dashboard: section tabs, the balance block with its stretched figure, then everyone in a scrolling list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:paddingLeft="14dp"
-    android:paddingTop="12dp"
-    android:paddingRight="14dp"
-    android:paddingBottom="10dp">
+    android:padding="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
+        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/w_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:maxLines="1"
-            android:text="Hasap"
-            android:textColor="@color/w_fg"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_hide"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_chip"
-            android:gravity="center"
-            android:maxLines="1"
-            android:minWidth="34dp"
-            android:paddingLeft="10dp"
-            android:paddingTop="5dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="5dp"
-            android:text="123"
-            android:textColor="@color/w_fg"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_sort"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_chip"
-            android:gravity="center"
-            android:maxLines="1"
-            android:minWidth="34dp"
-            android:paddingLeft="10dp"
-            android:paddingTop="5dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="5dp"
-            android:text="↓"
-            android:textColor="@color/w_fg"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_cur"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_chip"
-            android:gravity="center"
-            android:maxLines="1"
-            android:minWidth="34dp"
-            android:paddingLeft="10dp"
-            android:paddingTop="5dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="5dp"
-            android:text="zł"
-            android:textColor="@color/w_fg"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:paddingLeft="6dp">
 
         <LinearLayout
-            android:id="@+id/w_tabs"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/widget_chip"
-            android:orientation="horizontal"
-            android:padding="3dp">
-
-            <TextView
             android:id="@+id/w_tab_main"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:text="People"
-            android:textColor="@color/w_fg"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-            <TextView
-            android:id="@+id/w_tab_fam"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:text="Family"
-            android:textColor="@color/w_fg"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-            <TextView
-            android:id="@+id/w_tab_acc"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:text="Accounts"
-            android:textColor="@color/w_fg"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-        </LinearLayout>
+            android:layout_marginRight="14dp"
+            android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/w_tab_main_t"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/anybody_head"
+                android:maxLines="1"
+                android:text="People"
+                android:textColor="@color/w_ink"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/w_tab_main_b"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/widget_tab_on" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w_tab_fam"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="14dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/w_tab_fam_t"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/anybody_head"
+                android:maxLines="1"
+                android:text="Family"
+                android:textColor="@color/w_ink"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/w_tab_fam_b"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/widget_tab_on" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w_tab_acc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="14dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/w_tab_acc_t"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/anybody_head"
+                android:maxLines="1"
+                android:text="Accounts"
+                android:textColor="@color/w_ink"
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/w_tab_acc_b"
+                android:layout_width="match_parent"
+                android:layout_height="3dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/widget_tab_on" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
         <TextView
             android:id="@+id/w_add"
-            android:layout_width="36dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_tab_on"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginLeft="8dp"
+            android:background="@drawable/widget_dot"
             android:gravity="center"
-            android:paddingTop="4dp"
-            android:paddingBottom="6dp"
+            android:includeFontPadding="false"
             android:text="+"
-            android:textColor="@color/w_bg"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textColor="@color/w_on_acc"
+            android:textSize="21sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -161,69 +106,100 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@drawable/widget_panel"
-        android:gravity="center_vertical"
+        android:background="@drawable/widget_block"
         android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="10dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:id="@+id/w_label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.75"
-            android:maxLines="1"
-            android:text="NET BALANCE"
-            android:textColor="@color/w_fg"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06" />
-        <TextView
-            android:id="@+id/w_net"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="0.00"
-            android:textColor="@color/w_fg"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-        <ProgressBar
-            android:id="@+id/w_beam"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="5dp"
-            android:indeterminate="false"
-            android:max="1000"
-            android:progress="500"
-            android:progressDrawable="@drawable/widget_beam" />
+        android:paddingLeft="16dp"
+        android:paddingTop="12dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
-            android:id="@+id/w_in"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:maxLines="1"
-            android:textColor="@color/w_in"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+                android:id="@+id/w_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="You are owed"
+                android:textColor="@color/w_on_acc"
+                android:textSize="13sp" />
             <TextView
-            android:id="@+id/w_out"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:textColor="@color/w_out"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+                android:id="@+id/w_hide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/widget_chip_line"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minWidth="30dp"
+                android:paddingLeft="9dp"
+                android:paddingTop="4dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="4dp"
+                android:text="123"
+                android:textColor="@color/w_on_acc"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_sort"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/widget_chip_line"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minWidth="30dp"
+                android:paddingLeft="9dp"
+                android:paddingTop="4dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="4dp"
+                android:text="↓"
+                android:textColor="@color/w_on_acc"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_cur"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/widget_chip_line"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minWidth="30dp"
+                android:paddingLeft="9dp"
+                android:paddingTop="4dp"
+                android:paddingRight="9dp"
+                android:paddingBottom="4dp"
+                android:text="zł"
+                android:textColor="@color/w_on_acc"
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
+        <ImageView
+            android:id="@+id/w_fig"
+            android:scaleType="fitStart"
+            android:visibility="gone"
+            android:contentDescription="@null"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:adjustViewBounds="true" />
+        <TextView
+            android:id="@+id/w_net"
+            android:fontFamily="@font/anybody_head"
+            android:maxLines="1"
+            android:text="+12,480.00 zł"
+            android:textColor="@color/w_on_acc"
+            android:textSize="28sp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 
     <ListView
@@ -236,13 +212,12 @@
         android:scrollbars="none" />
 
     <TextView
-            android:id="@+id/w_empty"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="10dp"
-            android:layout_weight="1"
-            android:alpha="0.75"
-            android:gravity="center_horizontal"
-            android:textColor="@color/w_fg"
-            android:textSize="13sp" />
+        android:id="@+id/w_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginLeft="6dp"
+        android:layout_marginTop="10dp"
+        android:layout_weight="1"
+        android:textColor="@color/w_muted"
+        android:textSize="13sp" />
 </LinearLayout>
