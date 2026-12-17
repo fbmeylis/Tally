@@ -606,6 +606,9 @@ public class HasapWidget extends AppWidgetProvider {
         boolean plus = r.balance >= 0;
         int shown = plus ? R.id.w_fill_in : R.id.w_fill_out;
         int share = d.hide || d.max <= 0 ? 0 : (int) Math.round(1000.0 * Math.abs(r.balance) / d.max);
+        if (share < 40) {
+            share = 0;                                  // a sliver that thin only looks like a smudge
+        }
         v.setViewVisibility(R.id.w_fill_in, plus ? View.VISIBLE : View.INVISIBLE);
         v.setViewVisibility(R.id.w_fill_out, plus ? View.INVISIBLE : View.VISIBLE);
         v.setProgressBar(shown, 1000, share, false);

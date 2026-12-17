@@ -158,7 +158,10 @@ public class WidgetShotsTest {
         }
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
-        canvas.drawColor(0xFF93A4AD);
+        // Names starting with "preview" keep a clear background: they become the pictures in the widget list.
+        if (!name.startsWith("preview")) {
+            canvas.drawColor(0xFF93A4AD);
+        }
         host.draw(canvas);
         try (FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {
             bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
@@ -187,6 +190,7 @@ public class WidgetShotsTest {
         try {
             wallet("phone", "system", "en", false);
             View[] light = set("1-light", SPACE);
+            set("preview", new int[][]{{300, 300}, {150, 150}, {300, 150}, {300, 64}, {300, 190}, {300, 150}});
 
             // The list is filled and scrolls: six people, biggest balance first.
             ListView list = light[HasapWidget.DASHBOARD].findViewById(R.id.w_list);

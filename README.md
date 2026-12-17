@@ -29,7 +29,29 @@ Open this folder in Android Studio and press Run, or run
   (choose Google Drive in the picker).
 - Share one person's balance and history through any app.
 - Follows the phone's colours on Android 12+, with light and dark mode.
-- English and Turkish.
+- English, Turkish and Turkmen.
+
+## Home screen widgets
+
+Six kinds, added from Settings > **Add home screen widget** or from the
+launcher's widget list:
+
+| Widget | Size | Shows |
+| --- | --- | --- |
+| Hasap | 4x4 | Section tabs, the balance, everyone in a scrolling list |
+| Hasap mini | 2x2 | One balance on a colour block |
+| Hasap quick add | 4x2 | The balance, your last three people and accounts; a tap opens the add form |
+| Hasap total | 4x1 | The People balance across one row |
+| Hasap top | 4x2 | The biggest balances, ranked; taller shows more |
+| Hasap spending | 4x2 | This month's expenses from your accounts, by category |
+
+They share one section, currency, sort order and hide-amounts setting, and
+follow the colour set chosen in the app (Android 12+).
+
+`WidgetShotsTest` draws every widget with Android's own layout code on the
+build machine. Each build pushes the pictures to the `widget-shots` branch.
+A branch named `try/...` builds and draws the widgets without publishing a
+release.
 
 ## Where your data lives
 
@@ -52,6 +74,7 @@ Open this folder in Android Studio and press Run, or run
 - `app/tally.keystore` signs every build with the same key, which lets a new
   build install over the old one without losing data. Its password is in
   `app/build.gradle`; replace both if you ever publish the app.
-- The whole interface is `app/src/main/assets/index.html`.
+- The whole interface is `app/src/main/assets/index.html`. The widgets are
+  `HasapWidget.java` (layout and data) and `WidgetArt.java` (the drawn figures).
 - Figures and headings are set in Anybody by Tyler Finck (SIL Open Font License,
   see `app/src/main/assets/fonts-license.txt`).

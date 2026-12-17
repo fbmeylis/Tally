@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A person's share of the largest balance, drawn behind their row. The pill keeps its round ends as it grows. -->
+<!-- A person's share of the largest balance, drawn behind their row: the row's own pill shape, filled from the left. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
@@ -7,11 +7,11 @@
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <scale android:scaleGravity="left" android:scaleWidth="100%">
+        <clip android:clipOrientation="horizontal" android:gravity="left">
             <shape android:shape="rectangle">
                 <corners android:radius="22dp" />
                 <solid android:color="@color/w_in" />
             </shape>
-        </scale>
+        </clip>
     </item>
 </layer-list>
