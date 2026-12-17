@@ -47,9 +47,9 @@ public class HasapWidget extends AppWidgetProvider {
     /** Per colour set: light {background, text, accent, text on accent}, then the same four for dark. */
     private static final int[][] PAL_COLORS = {
             {0xFFCFE6FF, 0xFF06305E, 0xFF0B6BCB, 0xFFFFFFFF, 0xFF0F3D6E, 0xFFD3E8FF, 0xFF7DB9FF, 0xFF04284F},   // ocean
-            {0xFFFFD9C7, 0xFF5C1A07, 0xFFE4572E, 0xFFFFFFFF, 0xFF6E2A14, 0xFFFFE0D4, 0xFFFF9B7A, 0xFF4F1404},   // sunset
+            {0xFFFFD9C7, 0xFF5C1A07, 0xFFD2431F, 0xFFFFFFFF, 0xFF6E2A14, 0xFFFFE0D4, 0xFFFF9B7A, 0xFF4F1404},   // sunset
             {0xFFFFD3E8, 0xFF5A0B32, 0xFFD6297B, 0xFFFFFFFF, 0xFF6B1741, 0xFFFFD9EA, 0xFFFF8CC0, 0xFF4D0629},   // candy
-            {0xFFDDF3B5, 0xFF1F3A02, 0xFF4E8A0C, 0xFFFFFFFF, 0xFF35550F, 0xFFE4F6C4, 0xFFB4E36A, 0xFF1D3600},   // lime
+            {0xFFDDF3B5, 0xFF1F3A02, 0xFF447A0A, 0xFFFFFFFF, 0xFF35550F, 0xFFE4F6C4, 0xFFB4E36A, 0xFF1D3600},   // lime
             {0xFFE1D4FF, 0xFF260C66, 0xFF6B3FD4, 0xFFFFFFFF, 0xFF3D2385, 0xFFE6DBFF, 0xFFB79CFF, 0xFF230A5E},   // grape
     };
     /** Widget background per colour set: light, dark. */

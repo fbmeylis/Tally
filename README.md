@@ -53,3 +53,5 @@ Open this folder in Android Studio and press Run, or run
   build install over the old one without losing data. Its password is in
   `app/build.gradle`; replace both if you ever publish the app.
 - The whole interface is `app/src/main/assets/index.html`.
+- Figures and headings are set in Anybody by Tyler Finck (SIL Open Font License,
+  see `app/src/main/assets/fonts-license.txt`).
