@@ -10,7 +10,7 @@
         <scale android:scaleGravity="left" android:scaleWidth="100%">
             <shape android:shape="rectangle">
                 <corners android:radius="22dp" />
-                <solid android:color="@color/w_in_fill" />
+                <solid android:color="@color/w_in" />
             </shape>
         </scale>
     </item>

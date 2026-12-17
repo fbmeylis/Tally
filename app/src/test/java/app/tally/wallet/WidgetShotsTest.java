@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import android.appwidget.AppWidgetHostView;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
@@ -16,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
@@ -47,8 +49,8 @@ import java.nio.charset.StandardCharsets;
 public class WidgetShotsTest {
 
     private static final String[] KIND = {"dashboard", "mini", "quick", "total", "top", "spending"};
-    /** Width and height in dp each kind is rendered at: a typical phone's 4x4, 2x2, 4x2, 4x1, 4x3, 4x2. */
-    private static final int[][] SPACE = {{340, 380}, {164, 164}, {340, 164}, {340, 74}, {340, 236}, {340, 164}};
+    /** Width and height in dp each kind is rendered at: a typical phone's 4x4, 2x2, 4x2, 4x1, 4x2, 4x2. */
+    private static final int[][] SPACE = {{340, 380}, {164, 164}, {340, 164}, {340, 74}, {340, 190}, {340, 164}};
 
     private Context c;
     private File dir;
@@ -144,7 +146,9 @@ public class WidgetShotsTest {
         float dp = c.getResources().getDisplayMetrics().density;
         int w = Math.round(wDp * dp);
         int h = Math.round(hDp * dp);
-        FrameLayout host = new FrameLayout(c);
+        // The same kind of parent a home screen gives a widget; the scrolling list refuses any other.
+        FrameLayout host = new AppWidgetHostView(c);
+        host.setPadding(0, 0, 0, 0);
         View v = views.apply(c, host);
         host.addView(v, new FrameLayout.LayoutParams(w, h));
         for (int pass = 0; pass < 2; pass++) {
@@ -167,12 +171,14 @@ public class WidgetShotsTest {
         return v;
     }
 
-    private void set(String prefix, int[][] space) throws Exception {
+    private View[] set(String prefix, int[][] space) throws Exception {
         String[] tabs = {null, null, "main", "main", null, "acc"};
+        View[] out = new View[KIND.length];
         for (int k = 0; k < KIND.length; k++) {
             HasapWidget.Data d = HasapWidget.compute(c, tabs[k]);
-            shot(prefix + "-" + KIND[k], HasapWidget.view(c, k, d, space[k][0], space[k][1]), space[k][0], space[k][1]);
+            out[k] = shot(prefix + "-" + KIND[k], HasapWidget.view(c, k, d, space[k][0], space[k][1]), space[k][0], space[k][1]);
         }
+        return out;
     }
 
     @Test
@@ -180,7 +186,28 @@ public class WidgetShotsTest {
         report = new PrintWriter(new File(dir, "report.txt"), "UTF-8");
         try {
             wallet("phone", "system", "en", false);
-            set("1-light", SPACE);
+            View[] light = set("1-light", SPACE);
+
+            // The list is filled and scrolls: six people, biggest balance first.
+            ListView list = light[HasapWidget.DASHBOARD].findViewById(R.id.w_list);
+            assertNotNull(list.getAdapter());
+            assertEquals(6, list.getAdapter().getCount());
+            assertTrue(list.getChildCount() >= 3);
+            assertEquals("Emre Yılmaz", ((TextView) list.getChildAt(0).findViewById(R.id.w_name)).getText().toString());
+            // Each row's share bar is as tall as the row, and the biggest balance fills it.
+            View first = list.getChildAt(0);
+            ProgressBar share = first.findViewById(R.id.w_fill_in);
+            assertEquals(first.getHeight(), share.getHeight());
+            assertEquals(1000, share.getProgress());
+            // Every figure was drawn (not replaced by the plain-text fallback).
+            for (View w : light) {
+                assertEquals(View.VISIBLE, w.findViewById(R.id.w_fig) == null ? View.VISIBLE : w.findViewById(R.id.w_fig).getVisibility());
+            }
+            // Top shows what fits its height: three rows at the usual size, more when taller.
+            assertEquals(3, ((ViewGroup) light[HasapWidget.TOP].findViewById(R.id.w_rows)).getChildCount());
+            HasapWidget.Data people = HasapWidget.compute(c, null);
+            View tall = shot("1-light-top-tall", HasapWidget.view(c, HasapWidget.TOP, people, 340, 290), 340, 290);
+            assertEquals(5, ((ViewGroup) tall.findViewById(R.id.w_rows)).getChildCount());
 
             RuntimeEnvironment.setQualifiers("+night");
             wallet("phone", "system", "en", false);
@@ -194,7 +221,7 @@ public class WidgetShotsTest {
             // A narrow phone, Turkmen (the longest section names), amounts in dollars.
             wallet("grape", "dark", "tk", false);
             Backup.prefs(c).edit().putString("w_cur", "$").commit();
-            set("4-grape-tk-narrow", new int[][]{{296, 330}, {140, 140}, {296, 150}, {296, 60}, {296, 220}, {296, 150}});
+            set("4-grape-tk-narrow", new int[][]{{296, 330}, {140, 140}, {296, 150}, {296, 60}, {296, 180}, {296, 150}});
 
             wallet("ocean", "system", "en", false);
             Backup.prefs(c).edit().putBoolean("w_hide", true).putString("w_tab", "fam").commit();
@@ -262,11 +289,17 @@ public class WidgetShotsTest {
         assertEquals(chip, ((TextView) home.getViewFor(total).findViewById(R.id.w_cur)).getText().toString());
         assertTrue(String.valueOf(home.getViewFor(total).findViewById(R.id.w_fig).getContentDescription()).contains(chip));
         ViewGroup rows = home.getViewFor(top).findViewById(R.id.w_rows);
-        assertEquals(3, rows.getChildCount());
+        assertTrue(rows.getChildCount() >= 3);
         assertTrue(((TextView) rows.getChildAt(0).findViewById(R.id.w_amt)).getText().toString().endsWith(chip));
 
-        ListView list = home.getViewFor(dashboard).findViewById(R.id.w_list);
-        assertNotNull(list.getAdapter());
-        assertEquals(6, list.getAdapter().getCount());
+        // The section switch reaches every widget that follows the section, and leaves "total" on People.
+        new HasapWidget().onReceive(c, new Intent(c, HasapWidget.class).setAction("app.tally.wallet.WIDGET_TAB_fam"));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("Family", ((TextView) home.getViewFor(top).findViewById(R.id.w_title)).getText().toString());
+        assertEquals(2, ((ViewGroup) home.getViewFor(top).findViewById(R.id.w_rows)).getChildCount());
+        assertEquals(View.VISIBLE, home.getViewFor(dashboard).findViewById(R.id.w_tab_fam_b).getVisibility());
+        assertEquals(View.INVISIBLE, home.getViewFor(dashboard).findViewById(R.id.w_tab_main_b).getVisibility());
+        String totalNow = String.valueOf(home.getViewFor(total).findViewById(R.id.w_fig).getContentDescription());
+        assertTrue(totalNow, totalNow.contains("You are owed"));
     }
 }

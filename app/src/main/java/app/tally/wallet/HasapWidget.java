@@ -40,7 +40,7 @@ import java.util.Map;
  *   mini       one balance on a colour block
  *   quick add  the balance, the last three people and the last accounts
  *   total      the People balance across one row
- *   top three  the biggest balances, ranked
+ *   top        the biggest balances, ranked (as many as fit)
  *   spending   this month's expenses from the accounts and where they went
  *
  * The section, the currency, hidden amounts and the sort order are shared by all of them.
@@ -113,8 +113,6 @@ public class HasapWidget extends AppWidgetProvider {
             out.onAccent = c.getColor(R.color.w_on_acc);
             out.inC = c.getColor(R.color.w_in);
             out.outC = c.getColor(R.color.w_out);
-            out.inFill = c.getColor(R.color.w_in_fill);
-            out.outFill = c.getColor(R.color.w_out_fill);
             return;
         }
         boolean night = "dark".equals(theme) || (!"light".equals(theme)
@@ -122,8 +120,6 @@ public class HasapWidget extends AppWidgetProvider {
                 == Configuration.UI_MODE_NIGHT_YES);
         out.inC = night ? 0xFF56C7A6 : 0xFF0E6B55;
         out.outC = night ? 0xFFF08D73 : 0xFFB8452C;
-        out.inFill = (out.inC & 0x00FFFFFF) | (night ? 0x30000000 : 0x24000000);
-        out.outFill = (out.outC & 0x00FFFFFF) | (night ? 0x30000000 : 0x24000000);
         out.ink = night ? 0xFFECEFED : 0xFF151A1B;
         out.muted = night ? 0xFF929B9E : 0xFF646C6F;
         for (int i = 0; i < PAL_NAMES.length; i++) {
@@ -190,6 +186,8 @@ public class HasapWidget extends AppWidgetProvider {
         boolean hide;
         boolean asc;
         boolean converted;
+        /** Whether the section has anybody in it at all. */
+        boolean any;
         long in;
         long out;
         long net;
@@ -207,8 +205,6 @@ public class HasapWidget extends AppWidgetProvider {
         int onAccent;
         int inC;
         int outC;
-        int inFill;
-        int outFill;
     }
 
     @Override
@@ -297,7 +293,7 @@ public class HasapWidget extends AppWidgetProvider {
             case MINI: return buildSmall(c, d, w, h);
             case QUICK: return buildBar(c, d, w);
             case TOTAL: return buildStrip(c, d, w, h);
-            case TOP: return buildTop(c, d);
+            case TOP: return buildTop(c, d, h);
             case SPENDING: return buildSpend(c, d, w, h);
             default: return build(c, d, w);
         }
@@ -346,10 +342,10 @@ public class HasapWidget extends AppWidgetProvider {
         return (cents > 0 ? "+" : cents < 0 ? "−" : "") + money(cents, cur, loc);
     }
 
-    /** A balance for a small space: no currency, and no cents from 1,000 up. */
+    /** A balance for a small space: no currency, and no cents from 100,000 up. */
     static String compact(long cents, Locale loc) {
         double v = Math.abs(cents) / 100.0;
-        return (cents > 0 ? "+" : cents < 0 ? "−" : "") + String.format(loc, v >= 1000 ? "%,.0f" : "%,.2f", v);
+        return (cents > 0 ? "+" : cents < 0 ? "−" : "") + String.format(loc, v >= 100000 ? "%,.0f" : "%,.2f", v);
     }
 
     private static String read(File f) throws Exception {
@@ -444,6 +440,7 @@ public class HasapWidget extends AppWidgetProvider {
                     if (!inTab(p, out.tab)) {
                         continue;
                     }
+                    out.any = true;
                     JSONArray es = p.optJSONArray("entries");
                     double sum = 0;
                     boolean counted = false;
@@ -604,7 +601,8 @@ public class HasapWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_amt, d.hide ? MASK : amount);
         v.setTextColor(R.id.w_amt, r.balance > 0 ? d.inC : r.balance < 0 ? d.outC : d.muted);
 
-        // Both bars stay in the layout (one hidden) so that the visible one is given the row's height.
+        // The share bar is a solid colour that the layout fades. Both bars stay in the layout
+        // (one hidden) so that the visible one is given the row's height.
         boolean plus = r.balance >= 0;
         int shown = plus ? R.id.w_fill_in : R.id.w_fill_out;
         int share = d.hide || d.max <= 0 ? 0 : (int) Math.round(1000.0 * Math.abs(r.balance) / d.max);
@@ -612,7 +610,7 @@ public class HasapWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.w_fill_out, plus ? View.INVISIBLE : View.VISIBLE);
         v.setProgressBar(shown, 1000, share, false);
         if (Build.VERSION.SDK_INT >= 31) {
-            v.setColorStateList(shown, "setProgressTintList", ColorStateList.valueOf(plus ? d.inFill : d.outFill));
+            v.setColorStateList(shown, "setProgressTintList", ColorStateList.valueOf(plus ? d.inC : d.outC));
         }
         return v;
     }
@@ -637,6 +635,17 @@ public class HasapWidget extends AppWidgetProvider {
                 : d.net < 0 ? word(d.lang, "You owe", "Borçlusun", "Bergiň bar")
                 : word(d.lang, "All settled", "Hesap kapandı", "Hasap ýapyldy");
         return (d.converted ? "≈ " : "") + s;
+    }
+
+    /** What the list area says when there is nothing to list. */
+    private static String nothing(Data d) {
+        boolean acc = "acc".equals(d.tab);
+        if (!d.any) {
+            return acc ? word(d.lang, "No accounts yet. Tap + to add one.", "Henüz hesap yok. Eklemek için + düğmesine dokun.", "Entek hasap ýok. Goşmak üçin + düwmesine bas.")
+                    : word(d.lang, "Nobody here yet. Tap + to add a debt.", "Henüz kimse yok. Borç eklemek için + düğmesine dokun.", "Entek hiç kim ýok. Bergi goşmak üçin + düwmesine bas.");
+        }
+        return acc ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
+                : word(d.lang, "No debts in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok");
     }
 
     private static String netText(Data d) {
@@ -754,9 +763,7 @@ public class HasapWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_hero, openApp(c));
 
         v.setTextColor(R.id.w_empty, d.muted);
-        v.setTextViewText(R.id.w_empty, acc
-                ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
-                : word(d.lang, "No debts in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok"));
+        v.setTextViewText(R.id.w_empty, nothing(d));
 
         // Scrolling list. On Android 12+ the rows travel with the rest of the widget, so the
         // list always changes together with the totals. Older phones load them from a service.
@@ -787,7 +794,7 @@ public class HasapWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_label, label(d) + " " + mood(d));
         v.setTextColor(R.id.w_label, d.onAccent);
         String text = d.hide ? MASK : compact(d.net, d.loc);
-        float size = Math.max(18, Math.min(72, (h - 78) / 0.98f));
+        float size = Math.max(18, Math.min(72, (h - 82) / 0.98f));
         figure(v, draw(c, text, w - 28, size, 1, d.onAccent), text, label(d) + " " + netText(d), d.onAccent);
         v.setOnClickPendingIntent(R.id.w_tab, broadcast(c, 23, "TABNEXT"));
         v.setOnClickPendingIntent(R.id.w_cur, broadcast(c, 22, "CUR"));
@@ -880,8 +887,8 @@ public class HasapWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** Top three: the biggest balances in the chosen section. */
-    static RemoteViews buildTop(Context c, Data d) {
+    /** Top: the biggest balances in the chosen section, as many as the height has room for. */
+    static RemoteViews buildTop(Context c, Data d, int h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_top);
         tint(v, R.id.w_root, d.base);
         v.setTextViewText(R.id.w_title, tabLabel(d.lang, d.tab));
@@ -899,20 +906,19 @@ public class HasapWidget extends AppWidgetProvider {
         }
         Collections.sort(top);
         v.removeAllViews(R.id.w_rows);
-        for (int i = 0; i < top.size() && i < 3; i++) {
+        int room = Math.max(1, Math.min(6, (h - 58) / 40));
+        for (int i = 0; i < top.size() && i < room; i++) {
             RemoteViews line = line(c, d, top.get(i));
             line.setOnClickPendingIntent(R.id.w_row, openPerson(c, i, top.get(i).id));
             v.addView(R.id.w_rows, line);
         }
         v.setViewVisibility(R.id.w_empty, top.isEmpty() ? View.VISIBLE : View.GONE);
         v.setTextColor(R.id.w_empty, d.muted);
-        v.setTextViewText(R.id.w_empty, "acc".equals(d.tab)
-                ? word(d.lang, "No accounts in this currency", "Bu para biriminde hesap yok", "Bu pul birliginde hasap ýok")
-                : word(d.lang, "Nobody owes anything in this currency", "Bu para biriminde borç yok", "Bu pul birliginde bergi ýok"));
+        v.setTextViewText(R.id.w_empty, nothing(d));
         return v;
     }
 
-    /** Spending: this month's expenses from the accounts, and the three biggest categories. */
+    /** Spending: this month's expenses from the accounts, and the biggest categories that fit. */
     static RemoteViews buildSpend(Context c, Data d, int w, int h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_spend);
         tint(v, R.id.w_root, d.base);
@@ -931,7 +937,8 @@ public class HasapWidget extends AppWidgetProvider {
 
         int col = "tr".equals(d.lang) ? 3 : "tk".equals(d.lang) ? 4 : 2;
         v.removeAllViews(R.id.w_rows);
-        for (int i = 0; i < cats.size() && i < 3; i++) {
+        int room = Math.max(1, Math.min(6, (h - 26) / 27));
+        for (int i = 0; i < cats.size() && i < room; i++) {
             Cat cat = cats.get(i);
             RemoteViews line = new RemoteViews(c.getPackageName(), R.layout.widget_cat_row);
             line.setTextViewText(R.id.w_name, CATS[cat.index][1] + " " + CATS[cat.index][col]);
@@ -942,7 +949,9 @@ public class HasapWidget extends AppWidgetProvider {
         }
         v.setViewVisibility(R.id.w_empty, cats.isEmpty() ? View.VISIBLE : View.GONE);
         v.setTextColor(R.id.w_empty, d.muted);
-        v.setTextViewText(R.id.w_empty, word(d.lang, "No expenses yet this month", "Bu ay henüz harcama yok", "Şu aý entek çykdajy ýok"));
+        v.setTextViewText(R.id.w_empty, d.any
+                ? word(d.lang, "No expenses yet this month", "Bu ay henüz harcama yok", "Şu aý entek çykdajy ýok")
+                : word(d.lang, "Add an account in the app to see your spending here", "Harcamalarını burada görmek için uygulamada hesap ekle", "Çykdajylaryňy şu ýerde görmek üçin programmada hasap goş"));
         return v;
     }
 }

@@ -7,7 +7,6 @@
     <color name="w_on_acc">#06302B</color>
     <color name="w_in">#56C7A6</color>
     <color name="w_out">#F08D73</color>
-    <color name="w_in_fill">#3056C7A6</color>
-    <color name="w_out_fill">#30F08D73</color>
-    <color name="w_chip">#26FFFFFF</color>
+    <color name="w_chip">#2B3134</color>
+    <item name="w_fill_alpha" format="float" type="dimen">0.24</item>
 </resources>

@@ -4,7 +4,7 @@
     <string name="widget_small_desc">Mini: one balance on a colour block.</string>
     <string name="widget_bar_desc">Quick add: the balance, your last three people and your last accounts.</string>
     <string name="widget_strip_desc">Total: what people owe you overall, across one row.</string>
-    <string name="widget_top_desc">Top three: the biggest balances, ranked.</string>
+    <string name="widget_top_desc">Top: the biggest balances, ranked. Make it taller to see more.</string>
     <string name="widget_spend_desc">Spending: this month\'s expenses and where they went.</string>
     <!-- Used as they are below Android 12. From Android 12 the widgets are recoloured to the colour set chosen in the app. -->
     <color name="w_base">#FBFCFA</color>
@@ -14,7 +14,6 @@
     <color name="w_on_acc">#FFFFFF</color>
     <color name="w_in">#0E6B55</color>
     <color name="w_out">#B8452C</color>
-    <color name="w_in_fill">#240E6B55</color>
-    <color name="w_out_fill">#24B8452C</color>
-    <color name="w_chip">#1A000000</color>
+    <color name="w_chip">#E4E8E6</color>
+    <item name="w_fill_alpha" format="float" type="dimen">0.16</item>
 </resources>
