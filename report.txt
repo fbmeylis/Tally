@@ -1,0 +1,782 @@
+== 1-light-dashboard (340x380 dp)
+  LinearLayout w_root 680x760 @0,0
+    LinearLayout  632x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "People"
+        TextView w_tab_main_b 98x6 @0,48 ""
+      LinearLayout w_tab_fam 95x54 @138,7
+        TextView w_tab_fam_t 95x44 @0,0 "Family"
+      LinearLayout w_tab_acc 142x54 @261,7
+        TextView w_tab_acc_t 142x44 @0,0 "Accounts"
+      TextView  117x2 @431,33 ""
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_hero 632x268 @24,108
+      LinearLayout  568x50 @32,24
+        TextView w_label 340x36 @0,7 "≈ You are owed 🤑"
+        TextView w_hide 78x49 @350,0 "123"
+        TextView w_sort 60x50 @438,0 "↓"
+        TextView w_cur 60x49 @508,0 "zł"
+      ImageView w_fig 568x158 @32,86 picture 568x158 "≈ You are owed +14,409.61 zł. Owed to you 15,735.11 zł, You owe 1,325.50 zł"
+    ListView w_list 632x348 @24,388
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 339x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @455,22 "+14,385.00 zł"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 355x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @471,22 "−1,240.00 zł"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 377x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @493,22 "+810.00 zł"
+      FrameLayout w_row 632x80 @0,240
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "MN"
+          TextView w_name 378x38 @96,21 "Marek Nowak"
+          TextView w_amt 114x36 @494,22 "+540.11 zł"
+      FrameLayout w_row 632x80 @0,320
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "SD"
+          TextView w_name 392x38 @96,21 "Selin Demir"
+          TextView w_amt 100x36 @508,22 "−85.50 zł"
+== 1-light-mini (164x164 dp)
+  LinearLayout w_root 328x328 @0,0
+    LinearLayout  272x49 @28,24
+      TextView w_tab 112x49 @0,0 "People"
+      TextView  90x2 @112,23 ""
+      TextView w_cur 60x49 @212,0 "zł"
+    TextView  0x98 @28,73 ""
+    TextView w_label 272x33 @28,187 "≈ You are owed 🤑"
+    ImageView w_fig 272x84 @28,224 picture 272x84 "≈ You are owed +14,409.61 zł"
+== 1-light-quick (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout  632x68 @24,59
+      ImageView w_fig 540x68 @8,0 picture 532x68 "≈ You are owed +14,409.61 zł"
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_rowp 632x57 @24,143
+      TextView w_p1 202x57 @0,0 "+ Marek Nowak"
+      TextView w_p2 203x57 @214,0 "+ Emre Yılmaz"
+      TextView w_p3 203x57 @429,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 632x57 @24,212
+      TextView w_a1 202x57 @0,0 "− Pekao"
+      TextView w_a2 203x57 @214,0 "− Yapı Kredi"
+      TextView w_a3 203x57 @429,0 "− Cash"
+== 1-light-total (340x74 dp)
+  LinearLayout w_root 680x148 @0,0
+    ImageView w_fig 536x97 @36,25 picture 500x91 "≈ You are owed +14,409.61 zł"
+    TextView w_cur 60x49 @592,49 "zł"
+== 1-light-top (340x190 dp)
+  LinearLayout w_root 680x380 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "People"
+      TextView w_cur 60x49 @572,0 "zł"
+    LinearLayout w_rows 632x240 @24,85
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 339x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @455,22 "+14,385.00 zł"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 355x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @471,22 "−1,240.00 zł"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 377x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @493,22 "+810.00 zł"
+== 1-light-spending (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout w_hero 308x288 @20,20
+      LinearLayout  260x61 @24,24
+        TextView w_label 190x61 @0,0 "≈ Spent this month"
+        TextView w_cur 60x49 @200,0 "zł"
+      TextView  0x89 @24,85 ""
+      ImageView w_fig 260x82 @24,182 picture 260x82 "≈ Spent this month 6,051.59 zł"
+    LinearLayout  308x288 @352,20
+      LinearLayout w_rows 308x260 @0,14
+        LinearLayout  308x52 @0,0
+          TextView w_name 229x36 @0,8 "🏠 Rent"
+          TextView w_amt 63x34 @245,9 "2,500"
+        LinearLayout  308x52 @0,52
+          TextView w_name 231x36 @0,8 "🛒 Groceries"
+          TextView w_amt 61x34 @247,9 "1,841"
+        LinearLayout  308x52 @0,104
+          TextView w_name 250x36 @0,8 "🍔 Food"
+          TextView w_amt 42x34 @266,9 "960"
+        LinearLayout  308x52 @0,156
+          TextView w_name 250x36 @0,8 "🛍️ Shopping"
+          TextView w_amt 42x34 @266,9 "446"
+        LinearLayout  308x52 @0,208
+          TextView w_name 250x36 @0,8 "🚕 Transport"
+          TextView w_amt 42x34 @266,9 "260"
+== preview-dashboard (300x300 dp)
+  LinearLayout w_root 600x600 @0,0
+    LinearLayout  552x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "People"
+        TextView w_tab_main_b 98x6 @0,48 ""
+      LinearLayout w_tab_fam 95x54 @138,7
+        TextView w_tab_fam_t 95x44 @0,0 "Family"
+      LinearLayout w_tab_acc 142x54 @261,7
+        TextView w_tab_acc_t 142x44 @0,0 "Accounts"
+      TextView  37x2 @431,33 ""
+      TextView w_add 68x68 @484,0 "+"
+    LinearLayout w_hero 552x268 @24,108
+      LinearLayout  488x50 @32,24
+        TextView w_label 260x36 @0,7 "≈ You are owed 🤑"
+        TextView w_hide 78x49 @270,0 "123"
+        TextView w_sort 60x50 @358,0 "↓"
+        TextView w_cur 60x49 @428,0 "zł"
+      ImageView w_fig 488x158 @32,86 picture 488x158 "≈ You are owed +14,409.61 zł. Owed to you 15,735.11 zł, You owe 1,325.50 zł"
+    ListView w_list 552x188 @24,388
+      FrameLayout w_row 552x80 @0,0
+        ProgressBar w_fill_in 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 259x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @375,22 "+14,385.00 zł"
+      FrameLayout w_row 552x80 @0,80
+        ProgressBar w_fill_out 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 275x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @391,22 "−1,240.00 zł"
+      FrameLayout w_row 552x80 @0,160
+        ProgressBar w_fill_in 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 297x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @413,22 "+810.00 zł"
+== preview-mini (150x150 dp)
+  LinearLayout w_root 300x300 @0,0
+    LinearLayout  244x49 @28,24
+      TextView w_tab 112x49 @0,0 "People"
+      TextView  62x2 @112,23 ""
+      TextView w_cur 60x49 @184,0 "zł"
+    TextView  0x78 @28,73 ""
+    TextView w_label 244x33 @28,167 "≈ You are owed 🤑"
+    ImageView w_fig 244x76 @28,204 picture 244x76 "≈ You are owed +14,409.61 zł"
+== preview-quick (300x150 dp)
+  LinearLayout w_root 600x300 @0,0
+    LinearLayout  552x68 @24,45
+      ImageView w_fig 460x68 @8,0 picture 452x68 "≈ You are owed +14,409.61 zł"
+      TextView w_add 68x68 @484,0 "+"
+    LinearLayout w_rowp 552x57 @24,129
+      TextView w_p1 176x57 @0,0 "+ Marek Nowak" CUT
+      TextView w_p2 176x57 @188,0 "+ Emre Yılmaz" CUT
+      TextView w_p3 176x57 @376,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 552x57 @24,198
+      TextView w_a1 176x57 @0,0 "− Pekao"
+      TextView w_a2 176x57 @188,0 "− Yapı Kredi"
+      TextView w_a3 176x57 @376,0 "− Cash"
+== preview-total (300x64 dp)
+  LinearLayout w_root 600x128 @0,0
+    ImageView w_fig 456x98 @36,15 picture 420x91 "≈ You are owed +14,409.61 zł"
+    TextView w_cur 60x49 @512,39 "zł"
+== preview-top (300x190 dp)
+  LinearLayout w_root 600x380 @0,0
+    LinearLayout  552x49 @24,24
+      TextView w_title 470x44 @12,2 "People"
+      TextView w_cur 60x49 @492,0 "zł"
+    LinearLayout w_rows 552x240 @24,85
+      FrameLayout w_row 552x80 @0,0
+        ProgressBar w_fill_in 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 259x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @375,22 "+14,385.00 zł"
+      FrameLayout w_row 552x80 @0,80
+        ProgressBar w_fill_out 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 275x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @391,22 "−1,240.00 zł"
+      FrameLayout w_row 552x80 @0,160
+        ProgressBar w_fill_in 552x80 @0,0
+        LinearLayout  552x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 297x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @413,22 "+810.00 zł"
+== preview-spending (300x150 dp)
+  LinearLayout w_root 600x300 @0,0
+    LinearLayout w_hero 268x260 @20,20
+      LinearLayout  220x61 @24,24
+        TextView w_label 150x61 @0,0 "≈ Spent this month"
+        TextView w_cur 60x49 @160,0 "zł"
+      TextView  0x74 @24,85 ""
+      ImageView w_fig 220x69 @24,167 picture 220x69 "≈ Spent this month 6,051.59 zł"
+    LinearLayout  268x260 @312,20
+      LinearLayout w_rows 268x208 @0,26
+        LinearLayout  268x52 @0,0
+          TextView w_name 189x36 @0,8 "🏠 Rent"
+          TextView w_amt 63x34 @205,9 "2,500"
+        LinearLayout  268x52 @0,52
+          TextView w_name 191x36 @0,8 "🛒 Groceries"
+          TextView w_amt 61x34 @207,9 "1,841"
+        LinearLayout  268x52 @0,104
+          TextView w_name 210x36 @0,8 "🍔 Food"
+          TextView w_amt 42x34 @226,9 "960"
+        LinearLayout  268x52 @0,156
+          TextView w_name 210x36 @0,8 "🛍️ Shopping"
+          TextView w_amt 42x34 @226,9 "446"
+== 1-light-top-tall (340x290 dp)
+  LinearLayout w_root 680x580 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "People"
+      TextView w_cur 60x49 @572,0 "zł"
+    LinearLayout w_rows 632x400 @24,85
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 339x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @455,22 "+14,385.00 zł"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 355x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @471,22 "−1,240.00 zł"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 377x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @493,22 "+810.00 zł"
+      FrameLayout w_row 632x80 @0,240
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "MN"
+          TextView w_name 378x38 @96,21 "Marek Nowak"
+          TextView w_amt 114x36 @494,22 "+540.11 zł"
+      FrameLayout w_row 632x80 @0,320
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "SD"
+          TextView w_name 392x38 @96,21 "Selin Demir"
+          TextView w_amt 100x36 @508,22 "−85.50 zł"
+== 2-dark-dashboard (340x380 dp)
+  LinearLayout w_root 680x760 @0,0
+    LinearLayout  632x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "People"
+        TextView w_tab_main_b 98x6 @0,48 ""
+      LinearLayout w_tab_fam 95x54 @138,7
+        TextView w_tab_fam_t 95x44 @0,0 "Family"
+      LinearLayout w_tab_acc 142x54 @261,7
+        TextView w_tab_acc_t 142x44 @0,0 "Accounts"
+      TextView  117x2 @431,33 ""
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_hero 632x268 @24,108
+      LinearLayout  568x50 @32,24
+        TextView w_label 340x36 @0,7 "≈ You are owed 🤑"
+        TextView w_hide 78x49 @350,0 "123"
+        TextView w_sort 60x50 @438,0 "↓"
+        TextView w_cur 60x49 @508,0 "zł"
+      ImageView w_fig 568x158 @32,86 picture 568x158 "≈ You are owed +14,409.61 zł. Owed to you 15,735.11 zł, You owe 1,325.50 zł"
+    ListView w_list 632x348 @24,388
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 339x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @455,22 "+14,385.00 zł"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 355x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @471,22 "−1,240.00 zł"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 377x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @493,22 "+810.00 zł"
+      FrameLayout w_row 632x80 @0,240
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "MN"
+          TextView w_name 378x38 @96,21 "Marek Nowak"
+          TextView w_amt 114x36 @494,22 "+540.11 zł"
+      FrameLayout w_row 632x80 @0,320
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "SD"
+          TextView w_name 392x38 @96,21 "Selin Demir"
+          TextView w_amt 100x36 @508,22 "−85.50 zł"
+== 2-dark-mini (164x164 dp)
+  LinearLayout w_root 328x328 @0,0
+    LinearLayout  272x49 @28,24
+      TextView w_tab 112x49 @0,0 "People"
+      TextView  90x2 @112,23 ""
+      TextView w_cur 60x49 @212,0 "zł"
+    TextView  0x98 @28,73 ""
+    TextView w_label 272x33 @28,187 "≈ You are owed 🤑"
+    ImageView w_fig 272x84 @28,224 picture 272x84 "≈ You are owed +14,409.61 zł"
+== 2-dark-quick (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout  632x68 @24,59
+      ImageView w_fig 540x68 @8,0 picture 532x68 "≈ You are owed +14,409.61 zł"
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_rowp 632x57 @24,143
+      TextView w_p1 202x57 @0,0 "+ Marek Nowak"
+      TextView w_p2 203x57 @214,0 "+ Emre Yılmaz"
+      TextView w_p3 203x57 @429,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 632x57 @24,212
+      TextView w_a1 202x57 @0,0 "− Pekao"
+      TextView w_a2 203x57 @214,0 "− Yapı Kredi"
+      TextView w_a3 203x57 @429,0 "− Cash"
+== 2-dark-total (340x74 dp)
+  LinearLayout w_root 680x148 @0,0
+    ImageView w_fig 536x97 @36,25 picture 500x91 "≈ You are owed +14,409.61 zł"
+    TextView w_cur 60x49 @592,49 "zł"
+== 2-dark-top (340x190 dp)
+  LinearLayout w_root 680x380 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "People"
+      TextView w_cur 60x49 @572,0 "zł"
+    LinearLayout w_rows 632x240 @24,85
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 339x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 153x36 @455,22 "+14,385.00 zł"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 355x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 137x36 @471,22 "−1,240.00 zł"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 377x38 @96,21 "Kerim Annayev"
+          TextView w_amt 115x36 @493,22 "+810.00 zł"
+== 2-dark-spending (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout w_hero 308x288 @20,20
+      LinearLayout  260x61 @24,24
+        TextView w_label 190x61 @0,0 "≈ Spent this month"
+        TextView w_cur 60x49 @200,0 "zł"
+      TextView  0x89 @24,85 ""
+      ImageView w_fig 260x82 @24,182 picture 260x82 "≈ Spent this month 6,051.59 zł"
+    LinearLayout  308x288 @352,20
+      LinearLayout w_rows 308x260 @0,14
+        LinearLayout  308x52 @0,0
+          TextView w_name 229x36 @0,8 "🏠 Rent"
+          TextView w_amt 63x34 @245,9 "2,500"
+        LinearLayout  308x52 @0,52
+          TextView w_name 231x36 @0,8 "🛒 Groceries"
+          TextView w_amt 61x34 @247,9 "1,841"
+        LinearLayout  308x52 @0,104
+          TextView w_name 250x36 @0,8 "🍔 Food"
+          TextView w_amt 42x34 @266,9 "960"
+        LinearLayout  308x52 @0,156
+          TextView w_name 250x36 @0,8 "🛍️ Shopping"
+          TextView w_amt 42x34 @266,9 "446"
+        LinearLayout  308x52 @0,208
+          TextView w_name 250x36 @0,8 "🚕 Transport"
+          TextView w_amt 42x34 @266,9 "260"
+== 3-sunset-tr-accounts-dashboard (340x380 dp)
+  LinearLayout w_root 680x760 @0,0
+    LinearLayout  632x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "Kişiler"
+      LinearLayout w_tab_fam 55x54 @138,7
+        TextView w_tab_fam_t 55x44 @0,0 "Aile"
+      LinearLayout w_tab_acc 137x54 @221,7
+        TextView w_tab_acc_t 137x44 @0,0 "Hesaplar"
+        TextView w_tab_acc_b 137x6 @0,48 ""
+      TextView  162x2 @386,33 ""
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_hero 632x268 @24,108
+      LinearLayout  568x50 @32,24
+        TextView w_label 340x36 @0,7 "≈ Toplam varlık 💰"
+        TextView w_hide 78x49 @350,0 "123"
+        TextView w_sort 60x50 @438,0 "↓"
+        TextView w_cur 60x49 @508,0 "₺"
+      ImageView w_fig 568x158 @32,86 picture 568x158 "≈ Toplam varlık +76.486,48 ₺. Gelir 128.037,04 ₺, Gider 51.550,56 ₺"
+    ListView w_list 632x348 @24,388
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "YK"
+          TextView w_name 352x38 @96,21 "Yapı Kredi"
+          TextView w_amt 140x36 @468,22 "38.200,00 ₺"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "P"
+          TextView w_name 353x38 @96,21 "Pekao"
+          TextView w_amt 139x36 @469,22 "33.558,70 ₺"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "C"
+          TextView w_name 370x38 @96,21 "Cash"
+          TextView w_amt 122x36 @486,22 "4.727,78 ₺"
+== 3-sunset-tr-accounts-mini (164x164 dp)
+  LinearLayout w_root 328x328 @0,0
+    LinearLayout  272x49 @28,24
+      TextView w_tab 133x49 @0,0 "Hesaplar"
+      TextView  69x2 @133,23 ""
+      TextView w_cur 60x49 @212,0 "₺"
+    TextView  0x98 @28,73 ""
+    TextView w_label 272x33 @28,187 "≈ Toplam varlık 💰"
+    ImageView w_fig 272x84 @28,224 picture 272x84 "≈ Toplam varlık +76.486,48 ₺"
+== 3-sunset-tr-accounts-quick (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout  632x68 @24,59
+      ImageView w_fig 540x68 @8,0 picture 532x68 "≈ Alacaklısın +122.748,53 ₺"
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_rowp 632x57 @24,143
+      TextView w_p1 202x57 @0,0 "+ Marek Nowak"
+      TextView w_p2 203x57 @214,0 "+ Emre Yılmaz"
+      TextView w_p3 203x57 @429,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 632x57 @24,212
+      TextView w_a1 202x57 @0,0 "− Pekao"
+      TextView w_a2 203x57 @214,0 "− Yapı Kredi"
+      TextView w_a3 203x57 @429,0 "− Cash"
+== 3-sunset-tr-accounts-total (340x74 dp)
+  LinearLayout w_root 680x148 @0,0
+    ImageView w_fig 536x97 @36,25 picture 500x91 "≈ Alacaklısın +122.748,53 ₺"
+    TextView w_cur 60x49 @592,49 "₺"
+== 3-sunset-tr-accounts-top (340x190 dp)
+  LinearLayout w_root 680x380 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "Hesaplar"
+      TextView w_cur 60x49 @572,0 "₺"
+    LinearLayout w_rows 632x240 @24,85
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "YK"
+          TextView w_name 352x38 @96,21 "Yapı Kredi"
+          TextView w_amt 140x36 @468,22 "38.200,00 ₺"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "P"
+          TextView w_name 353x38 @96,21 "Pekao"
+          TextView w_amt 139x36 @469,22 "33.558,70 ₺"
+      FrameLayout w_row 632x80 @0,160
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "C"
+          TextView w_name 370x38 @96,21 "Cash"
+          TextView w_amt 122x36 @486,22 "4.727,78 ₺"
+== 3-sunset-tr-accounts-spending (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout w_hero 308x288 @20,20
+      LinearLayout  260x49 @24,24
+        TextView w_label 190x33 @0,0 "≈ Bu ay harcanan"
+        TextView w_cur 60x49 @200,0 "₺"
+      TextView  0x107 @24,73 ""
+      ImageView w_fig 260x76 @24,188 picture 260x76 "≈ Bu ay harcanan 51.550,56 ₺"
+    LinearLayout  308x288 @352,20
+      LinearLayout w_rows 308x260 @0,14
+        LinearLayout  308x52 @0,0
+          TextView w_name 217x36 @0,8 "🏠 Kira"
+          TextView w_amt 75x34 @233,9 "21.296"
+        LinearLayout  308x52 @0,52
+          TextView w_name 218x36 @0,8 "🛒 Market"
+          TextView w_amt 74x34 @234,9 "15.678"
+        LinearLayout  308x52 @0,104
+          TextView w_name 232x36 @0,8 "🍔 Yemek"
+          TextView w_amt 60x34 @248,9 "8.178"
+        LinearLayout  308x52 @0,156
+          TextView w_name 230x36 @0,8 "🛍️ Alışveriş"
+          TextView w_amt 62x34 @246,9 "3.800"
+        LinearLayout  308x52 @0,208
+          TextView w_name 231x36 @0,8 "🚕 Ulaşım"
+          TextView w_amt 61x34 @247,9 "2.215"
+== 4-grape-tk-narrow-dashboard (296x330 dp)
+  LinearLayout w_root 592x660 @0,0
+    LinearLayout  544x68 @24,24
+      LinearLayout w_tab_main 110x49 @12,9
+        TextView w_tab_main_t 110x39 @0,0 "Adamlar"
+        TextView w_tab_main_b 110x6 @0,43 ""
+      LinearLayout w_tab_fam 110x49 @150,9
+        TextView w_tab_fam_t 110x39 @0,0 "Maşgala"
+      LinearLayout w_tab_acc 118x49 @288,9
+        TextView w_tab_acc_t 118x39 @0,0 "Hasaplar"
+      TextView  26x2 @434,33 ""
+      TextView w_add 68x68 @476,0 "+"
+    LinearLayout w_hero 544x268 @24,108
+      LinearLayout  480x50 @32,24
+        TextView w_label 252x36 @0,7 "≈ Algyň bar 🤑"
+        TextView w_hide 78x49 @262,0 "123"
+        TextView w_sort 60x50 @350,0 "↓"
+        TextView w_cur 60x49 @420,0 "$"
+      ImageView w_fig 480x158 @32,86 picture 480x158 "≈ Algyň bar +3 557,93 $. Algyň 3 885,21 $, Bergiň 327,28 $"
+    ListView w_list 544x248 @24,388
+      FrameLayout w_row 544x80 @0,0
+        ProgressBar w_fill_in 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 272x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 132x36 @388,22 "+3 551,85 $"
+      FrameLayout w_row 544x80 @0,80
+        ProgressBar w_fill_out 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 295x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 109x36 @411,22 "−306,17 $"
+      FrameLayout w_row 544x80 @0,160
+        ProgressBar w_fill_in 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 292x38 @96,21 "Kerim Annayev"
+          TextView w_amt 112x36 @408,22 "+200,00 $"
+      FrameLayout w_row 544x80 @0,240
+        ProgressBar w_fill_in 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "MN"
+          TextView w_name 293x38 @96,21 "Marek Nowak"
+          TextView w_amt 111x36 @409,22 "+133,36 $"
+== 4-grape-tk-narrow-mini (140x140 dp)
+  LinearLayout w_root 280x280 @0,0
+    LinearLayout  224x49 @28,24
+      TextView w_tab 128x49 @0,0 "Adamlar"
+      TextView  26x2 @128,23 ""
+      TextView w_cur 60x49 @164,0 "$"
+    TextView  0x53 @28,73 ""
+    TextView w_label 224x33 @28,142 "≈ Algyň bar 🤑"
+    ImageView w_fig 224x81 @28,179 picture 224x81 "≈ Algyň bar +3 557,93 $"
+== 4-grape-tk-narrow-quick (296x150 dp)
+  LinearLayout w_root 592x300 @0,0
+    LinearLayout  544x68 @24,45
+      ImageView w_fig 452x68 @8,0 picture 444x68 "≈ Algyň bar +3 557,93 $"
+      TextView w_add 68x68 @476,0 "+"
+    LinearLayout w_rowp 544x57 @24,129
+      TextView w_p1 173x57 @0,0 "+ Marek Nowak" CUT
+      TextView w_p2 173x57 @185,0 "+ Emre Yılmaz" CUT
+      TextView w_p3 174x57 @370,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 544x57 @24,198
+      TextView w_a1 173x57 @0,0 "− Pekao"
+      TextView w_a2 173x57 @185,0 "− Yapı Kredi"
+      TextView w_a3 174x57 @370,0 "− Cash"
+== 4-grape-tk-narrow-total (296x60 dp)
+  LinearLayout w_root 592x120 @0,0
+    ImageView w_fig 448x96 @36,12 picture 412x91 "≈ Algyň bar +3 557,93 $"
+    TextView w_cur 60x49 @504,35 "$"
+== 4-grape-tk-narrow-top (296x180 dp)
+  LinearLayout w_root 592x360 @0,0
+    LinearLayout  544x49 @24,24
+      TextView w_title 462x44 @12,2 "Adamlar"
+      TextView w_cur 60x49 @484,0 "$"
+    LinearLayout w_rows 544x240 @24,85
+      FrameLayout w_row 544x80 @0,0
+        ProgressBar w_fill_in 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "EY"
+          TextView w_name 272x38 @96,21 "Emre Yılmaz"
+          TextView w_amt 132x36 @388,22 "+3 551,85 $"
+      FrameLayout w_row 544x80 @0,80
+        ProgressBar w_fill_out 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "AK"
+          TextView w_name 295x38 @96,21 "Ayşe Kaya"
+          TextView w_amt 109x36 @411,22 "−306,17 $"
+      FrameLayout w_row 544x80 @0,160
+        ProgressBar w_fill_in 544x80 @0,0
+        LinearLayout  544x80 @0,0
+          TextView w_av 64x64 @12,8 "KA"
+          TextView w_name 292x38 @96,21 "Kerim Annayev"
+          TextView w_amt 112x36 @408,22 "+200,00 $"
+== 4-grape-tk-narrow-spending (296x150 dp)
+  LinearLayout w_root 592x300 @0,0
+    LinearLayout w_hero 264x260 @20,20
+      LinearLayout  216x61 @24,24
+        TextView w_label 146x61 @0,0 "≈ Şu aý harçlanan"
+        TextView w_cur 60x49 @156,0 "$"
+      TextView  0x70 @24,85 ""
+      ImageView w_fig 216x73 @24,163 picture 216x73 "≈ Şu aý harçlanan 1 494,22 $"
+    LinearLayout  264x260 @308,20
+      LinearLayout w_rows 264x208 @0,26
+        LinearLayout  264x52 @0,0
+          TextView w_name 208x36 @0,8 "🏠 Kärende"
+          TextView w_amt 40x34 @224,9 "617"
+        LinearLayout  264x52 @0,52
+          TextView w_name 206x36 @0,8 "🛒 Azyk"
+          TextView w_amt 42x34 @222,9 "454"
+        LinearLayout  264x52 @0,104
+          TextView w_name 207x36 @0,8 "🍔 Nahar"
+          TextView w_amt 41x34 @223,9 "237"
+        LinearLayout  264x52 @0,156
+          TextView w_name 208x36 @0,8 "🛍️ Söwda"
+          TextView w_amt 40x34 @224,9 "110"
+== 5-ocean-hidden-family-dashboard (340x380 dp)
+  LinearLayout w_root 680x760 @0,0
+    LinearLayout  632x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "People"
+      LinearLayout w_tab_fam 95x54 @138,7
+        TextView w_tab_fam_t 95x44 @0,0 "Family"
+        TextView w_tab_fam_b 95x6 @0,48 ""
+      LinearLayout w_tab_acc 142x54 @261,7
+        TextView w_tab_acc_t 142x44 @0,0 "Accounts"
+      TextView  117x2 @431,33 ""
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_hero 632x283 @24,108
+      LinearLayout  568x50 @32,24
+        TextView w_label 346x36 @0,7 "≈ You owe 😅"
+        TextView w_hide 72x49 @356,0 "••••"
+        TextView w_sort 60x50 @438,0 "↓"
+        TextView w_cur 60x49 @508,0 "zł"
+      ImageView w_fig 568x173 @32,86 picture 568x173 "≈ You owe ••••. Owed to you ••••, You owe ••••"
+    ListView w_list 632x333 @24,403
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "M"
+          TextView w_name 464x38 @96,21 "Mum"
+          TextView w_amt 28x36 @580,22 "••••"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "B"
+          TextView w_name 464x38 @96,21 "Brother"
+          TextView w_amt 28x36 @580,22 "••••"
+== 5-ocean-hidden-family-mini (164x164 dp)
+  LinearLayout w_root 328x328 @0,0
+    LinearLayout  272x49 @28,24
+      TextView w_tab 107x49 @0,0 "Family"
+      TextView  95x2 @107,23 ""
+      TextView w_cur 60x49 @212,0 "zł"
+    TextView  0x40 @28,73 ""
+    TextView w_label 272x33 @28,129 "≈ You owe 😅"
+    ImageView w_fig 272x142 @28,166 picture 272x142 "≈ You owe ••••"
+== 5-ocean-hidden-family-quick (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout  632x68 @24,59
+      ImageView w_fig 540x68 @8,0 picture 532x68 "≈ You are owed ••••"
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_rowp 632x57 @24,143
+      TextView w_p1 202x57 @0,0 "+ Marek Nowak"
+      TextView w_p2 203x57 @214,0 "+ Emre Yılmaz"
+      TextView w_p3 203x57 @429,0 "+ Kerim Annayev" CUT
+    LinearLayout w_rowa 632x57 @24,212
+      TextView w_a1 202x57 @0,0 "− Pekao"
+      TextView w_a2 203x57 @214,0 "− Yapı Kredi"
+      TextView w_a3 203x57 @429,0 "− Cash"
+== 5-ocean-hidden-family-total (340x74 dp)
+  LinearLayout w_root 680x148 @0,0
+    ImageView w_fig 536x97 @36,25 picture 500x91 "≈ You are owed ••••"
+    TextView w_cur 60x49 @592,49 "zł"
+== 5-ocean-hidden-family-top (340x190 dp)
+  LinearLayout w_root 680x380 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "Family"
+      TextView w_cur 60x49 @572,0 "zł"
+    LinearLayout w_rows 632x160 @24,85
+      FrameLayout w_row 632x80 @0,0
+        ProgressBar w_fill_out 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "M"
+          TextView w_name 464x38 @96,21 "Mum"
+          TextView w_amt 28x36 @580,22 "••••"
+      FrameLayout w_row 632x80 @0,80
+        ProgressBar w_fill_in 632x80 @0,0
+        LinearLayout  632x80 @0,0
+          TextView w_av 64x64 @12,8 "B"
+          TextView w_name 464x38 @96,21 "Brother"
+          TextView w_amt 28x36 @580,22 "••••"
+== 5-ocean-hidden-family-spending (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout w_hero 308x288 @20,20
+      LinearLayout  260x61 @24,24
+        TextView w_label 190x61 @0,0 "≈ Spent this month"
+        TextView w_cur 60x49 @200,0 "zł"
+      TextView  0x84 @24,85 ""
+      ImageView w_fig 260x87 @24,177 picture 260x87 "≈ Spent this month ••••"
+    LinearLayout  308x288 @352,20
+      LinearLayout w_rows 308x260 @0,14
+        LinearLayout  308x52 @0,0
+          TextView w_name 264x36 @0,8 "🏠 Rent"
+          TextView w_amt 28x34 @280,9 "••••"
+        LinearLayout  308x52 @0,52
+          TextView w_name 264x36 @0,8 "🛒 Groceries"
+          TextView w_amt 28x34 @280,9 "••••"
+        LinearLayout  308x52 @0,104
+          TextView w_name 264x36 @0,8 "🍔 Food"
+          TextView w_amt 28x34 @280,9 "••••"
+        LinearLayout  308x52 @0,156
+          TextView w_name 264x36 @0,8 "🛍️ Shopping"
+          TextView w_amt 28x34 @280,9 "••••"
+        LinearLayout  308x52 @0,208
+          TextView w_name 264x36 @0,8 "🚕 Transport"
+          TextView w_amt 28x34 @280,9 "••••"
+== 6-lime-empty-dashboard (340x380 dp)
+  LinearLayout w_root 680x760 @0,0
+    LinearLayout  632x68 @24,24
+      LinearLayout w_tab_main 98x54 @12,7
+        TextView w_tab_main_t 98x44 @0,0 "People"
+        TextView w_tab_main_b 98x6 @0,48 ""
+      LinearLayout w_tab_fam 95x54 @138,7
+        TextView w_tab_fam_t 95x44 @0,0 "Family"
+      LinearLayout w_tab_acc 142x54 @261,7
+        TextView w_tab_acc_t 142x44 @0,0 "Accounts"
+      TextView  117x2 @431,33 ""
+      TextView w_add 68x68 @564,0 "+"
+    LinearLayout w_hero 632x283 @24,108
+      LinearLayout  568x50 @32,24
+        TextView w_label 340x36 @0,7 "All settled 😎"
+        TextView w_hide 78x49 @350,0 "123"
+        TextView w_sort 60x50 @438,0 "↓"
+        TextView w_cur 60x49 @508,0 "zł"
+      ImageView w_fig 568x173 @32,86 picture 568x173 "All settled 0.00 zł. Owed to you 0.00 zł, You owe 0.00 zł"
+    TextView w_empty 620x325 @36,411 "Nobody here yet. Tap + to add a debt."
+== 6-lime-empty-mini (164x164 dp)
+  LinearLayout w_root 328x328 @0,0
+    LinearLayout  272x49 @28,24
+      TextView w_tab 112x49 @0,0 "People"
+      TextView  90x2 @112,23 ""
+      TextView w_cur 60x49 @212,0 "zł"
+    TextView  0x40 @28,73 ""
+    TextView w_label 272x33 @28,129 "All settled 😎"
+    ImageView w_fig 272x142 @28,166 picture 272x142 "All settled 0.00 zł"
+== 6-lime-empty-quick (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout  632x68 @24,130
+      ImageView w_fig 540x68 @8,0 picture 532x68 "All settled 0.00 zł"
+      TextView w_add 68x68 @564,0 "+"
+== 6-lime-empty-total (340x74 dp)
+  LinearLayout w_root 680x148 @0,0
+    ImageView w_fig 536x97 @36,25 picture 500x91 "All settled 0.00 zł"
+    TextView w_cur 60x49 @592,49 "zł"
+== 6-lime-empty-top (340x190 dp)
+  LinearLayout w_root 680x380 @0,0
+    LinearLayout  632x49 @24,24
+      TextView w_title 550x44 @12,2 "People"
+      TextView w_cur 60x49 @572,0 "zł"
+    LinearLayout w_rows 632x0 @24,85
+    TextView w_empty 620x36 @36,97 "Nobody here yet. Tap + to add a debt."
+== 6-lime-empty-spending (340x164 dp)
+  LinearLayout w_root 680x328 @0,0
+    LinearLayout w_hero 308x288 @20,20
+      LinearLayout  260x49 @24,24
+        TextView w_label 190x33 @0,0 "Spent this month"
+        TextView w_cur 60x49 @200,0 "zł"
+      TextView  0x96 @24,73 ""
+      ImageView w_fig 260x87 @24,177 picture 260x87 "Spent this month 0.00 zł"
+    LinearLayout  308x288 @352,20
+      LinearLayout w_rows 308x0 @0,111
+      TextView w_empty 308x66 @0,111 "Add an account in the app to see your spending here"
