@@ -30,6 +30,11 @@ Open this folder in Android Studio and press Run, or run
 - Share one person's balance and history through any app.
 - Follows the phone's colours on Android 12+, with light and dark mode.
 - English, Turkish and Turkmen.
+- Payment capture: reads the payment notifications of Google Wallet, Yapı Kredi
+  and Bank Pekao (after you allow notification access) and turns each into an
+  expense in the matching account. The category is guessed from the notification
+  text (`CAT_RULES` in `index.html`), shown on each payment waiting for review,
+  and changeable with one tap; a change is remembered for that place.
 
 ## Home screen widgets
 

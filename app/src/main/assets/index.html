@@ -178,6 +178,11 @@ input{-webkit-user-select:text;user-select:text}
 .status{background:var(--soft);color:var(--on-soft);border-radius:20px;padding:13px 18px;font-size:14px;margin-bottom:14px}
 .inrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .inrow .btn{flex:none;padding:9px 15px;font-size:14px}
+.inrow .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.inrow .chips{grid-column:1/-1;margin:2px 0 0}
+.catbtn{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.catbtn i{font-style:normal;color:var(--muted)}
+.catbtn[aria-expanded="true"]{border-color:var(--ink)}
 
 /* ---- activity: days ruled off like ledger pages ---- */
 .title{font:800 34px/1.05 var(--fig);font-stretch:76%;margin:8px 0 16px}
@@ -278,7 +283,7 @@ input{-webkit-user-select:text;user-select:text}
 var A = window.Android || null;
 var KEY = 'tally-data';
 var COMMON = ['€','$','TMT','zł','₺'];
-var S = {currency:'zł', lang:null, theme:'system', palette:'phone', conv:false, tmt:null, cap:{on:false,auto:false,others:false,acc:''}, inbox:[], seen:[], people:[]};
+var S = {currency:'zł', lang:null, theme:'system', palette:'phone', conv:false, tmt:null, cap:{on:false,auto:false,others:false,acc:''}, inbox:[], seen:[], learn:{}, people:[]};
 var RATES = null;   /* {rates:{USD:1,PLN:..}, time:ms} */
 var CODES = {'zł':'PLN','€':'EUR','$':'USD','₺':'TRY','TL':'TRY','£':'GBP','¥':'JPY','₽':'RUB','₴':'UAH','₹':'INR','₼':'AZN'};
 var ui = {view:'home', act:'all', insMode:'ppl', insAll:false, tab:'main', filter:'all', desc:true, person:null, sheet:null, cur:null, shownNet:0};
@@ -327,7 +332,7 @@ en:{
  capMode:'When a payment is seen', capAsk:'Ask me', capAuto:'Add automatically', capOthers:'Also read other bank apps', capAcc:'Add to account',
  capNote:'Hasap reads the payment notifications of Google Wallet, Yapı Kredi and Bank Pekao (PeoPay). Bank payments go to an account named after the bank; money coming in is added as income. Nothing leaves your phone. New payments appear when you open Hasap.',
  capYes:'Notification access: allowed', capNo:'Notification access: not allowed yet',
- inboxN:'{n} payments to review', inboxTitle:'Payments to review', inboxAdd:'Add', inboxAll:'Add all', capAdded:'Payments added: {n}',
+ inboxN:'{n} payments to review', inboxTitle:'Payments to review', inboxHint:'The category is guessed from the payment text. Tap it to change it. Hasap remembers your choice for that place.', inboxAdd:'Add', inboxAll:'Add all', capAdded:'Payments added: {n}',
  navHome:'Home', navAct:'Activity', navIns:'Insights', search:'Search name or note', actNone:'Nothing here yet.',
  thisMonth:'This month', allTime:'All time', insOwed:'Who owes you', insOwe:'Who you owe', insSpent:'Spent', insAvg:'Average per day',
  insTop:'Top category', insEntries:'Entries', insNoData:'Not enough data yet.', insBiggest:'Biggest', category:'Category', otherW:'Other',
@@ -381,7 +386,7 @@ tr:{
  capMode:'Ödeme görülünce', capAsk:'Bana sor', capAuto:'Otomatik ekle', capOthers:'Diğer banka uygulamalarını da oku', capAcc:'Eklenecek hesap',
  capNote:'Hasap; Google Cüzdan, Yapı Kredi ve Bank Pekao (PeoPay) ödeme bildirimlerini okur. Banka ödemeleri bankanın adını taşıyan hesaba eklenir; gelen para gelir olarak eklenir. Hiçbir şey telefonundan çıkmaz. Yeni ödemeler Hasap\u2019ı açtığında görünür.',
  capYes:'Bildirim erişimi: izin verildi', capNo:'Bildirim erişimi: henüz izin verilmedi',
- inboxN:'İncelenecek {n} ödeme', inboxTitle:'İncelenecek ödemeler', inboxAdd:'Ekle', inboxAll:'Hepsini ekle', capAdded:'Eklenen ödeme: {n}',
+ inboxN:'İncelenecek {n} ödeme', inboxTitle:'İncelenecek ödemeler', inboxHint:'Kategori ödeme metninden tahmin edilir. Değiştirmek için üstüne dokun. Hasap o yer için seçimini hatırlar.', inboxAdd:'Ekle', inboxAll:'Hepsini ekle', capAdded:'Eklenen ödeme: {n}',
  navHome:'Ana sayfa', navAct:'Hareketler', navIns:'Analiz', search:'İsim ya da not ara', actNone:'Henüz bir şey yok.',
  thisMonth:'Bu ay', allTime:'Tüm zamanlar', insOwed:'Sana borçlu olanlar', insOwe:'Borçlu oldukların', insSpent:'Harcanan', insAvg:'Günlük ortalama',
  insTop:'En çok harcanan', insEntries:'Kayıt', insNoData:'Henüz yeterli veri yok.', insBiggest:'En büyük', category:'Kategori', otherW:'Diğer',
@@ -438,7 +443,7 @@ tk:{
  capMode:'Töleg görlende', capAsk:'Menden sora', capAuto:'Awtomatik goş', capOthers:'Beýleki bank programmalaryny hem oka', capAcc:'Goşuljak hasap',
  capNote:'Hasap Google Wallet, Yapı Kredi we Bank Pekao (PeoPay) töleg bildirişlerini okaýar. Bank tölegleri bankyň ady bilen hasaba goşulýar; gelen pul girdeji hökmünde goşulýar. Hiç zat telefonyňdan çykmaýar. Täze tölegler Hasap-y açanyňda görünýär.',
  capYes:'Bildirişlere rugsat: berildi', capNo:'Bildirişlere rugsat: entek berilmedi',
- inboxN:'Seredilmeli {n} töleg', inboxTitle:'Seredilmeli tölegler', inboxAdd:'Goş', inboxAll:'Hemmesini goş', capAdded:'Goşulan töleg: {n}',
+ inboxN:'Seredilmeli {n} töleg', inboxTitle:'Seredilmeli tölegler', inboxHint:'Kategoriýa töleg tekstinden çak edilýär. Üýtgetmek üçin üstüne bas. Hasap şol ýer üçin saýlanyňy ýatda saklaýar.', inboxAdd:'Goş', inboxAll:'Hemmesini goş', capAdded:'Goşulan töleg: {n}',
  navHome:'Baş sahypa', navAct:'Hereketler', navIns:'Analiz', search:'At ýa-da bellik gözle', actNone:'Entek hiç zat ýok.',
  thisMonth:'Şu aý', allTime:'Ähli wagt', insOwed:'Saňa bergililer', insOwe:'Seniň bergiň barlar', insSpent:'Harçlanan', insAvg:'Günde ortaça',
  insTop:'Iň köp harçlanan', insEntries:'Ýazgy', insNoData:'Entek ýeterlik maglumat ýok.', insBiggest:'Iň uly', category:'Kategoriýa', otherW:'Beýleki',
@@ -469,7 +474,9 @@ function clean(d){
     tmt: typeof d.tmt==='number' && d.tmt>0 && isFinite(d.tmt) ? d.tmt : null,
     cap: {on:!!(d.cap&&d.cap.on), auto:!!(d.cap&&d.cap.auto), others:!!(d.cap&&d.cap.others), acc:d.cap&&typeof d.cap.acc==='string'?d.cap.acc:''},
     inbox: Array.isArray(d.inbox) ? d.inbox.filter(function(c){return c && typeof c.amount==='number' && c.amount>0 && typeof c.cur==='string';})
-      .map(function(c){return {id:String(c.id||uid()),time:+c.time||Date.now(),amount:Math.round(c.amount),cur:c.cur.slice(0,6),note:String(c.note||'').slice(0,80),app:String(c.app||'').slice(0,40),acc:String(c.acc||'').slice(0,40),inc:!!c.inc};}).slice(-60) : [],
+      .map(function(c){return {id:String(c.id||uid()),time:+c.time||Date.now(),amount:Math.round(c.amount),cur:c.cur.slice(0,6),note:String(c.note||'').slice(0,80),app:String(c.app||'').slice(0,40),acc:String(c.acc||'').slice(0,40),inc:!!c.inc,cat:typeof c.cat==='string'?c.cat.slice(0,8):'',set:!!c.set};}).slice(-60) : [],
+    learn: (function(o,out,n){ if(o && typeof o==='object' && !Array.isArray(o)) Object.keys(o).forEach(function(k){
+      if(n<300 && k && k.length<=60 && isCat(o[k])){ out[k]=o[k]; n++; } }); return out; })(d.learn,{},0),
     seen: Array.isArray(d.seen) ? d.seen.filter(function(x){return Array.isArray(x)&&x.length>=3;}).slice(-40) : [],
     people: d.people.map(function(p){return {id:String(p.id||uid()), name:p.name.slice(0,80), fam:!!p.fam, acc:!!p.acc, phone:typeof p.phone==='string'?p.phone.slice(0,24):'',
       entries:p.entries.map(function(e){return {id:String(e.id||uid()), amount:Math.round(e.amount), cur:cur1(e.cur,def), cat:typeof e.cat==='string'?e.cat.slice(0,8):'',
@@ -781,10 +788,19 @@ function saveEntry(){
   var dir = $('fDir').querySelector('[aria-pressed="true"]').dataset.d==='1'?1:-1;
   var cb = $('fCur').querySelector('[aria-pressed="true"]'), cu = cb ? cb.dataset.fc : S.currency;
   var noteV=$('fNote').value.trim(), catB=$('fCat')&&$('fCat').querySelector('[aria-pressed="true"]');
+  if(p.acc && dir<0 && catB && noteV) learnCat(noteV,catB.dataset.cat);
   p.entries.push({id:uid(),amount:dir*amt,cur:cu,cat:p.acc&&dir<0?(catB?catB.dataset.cat:guessCat(noteV)):'',note:noteV,date:Date.now()});
   ui.cur = cu;
   if(!ui.person) ui.tab = p.acc?'acc':p.fam?'fam':'main';
   persist(); closeSheet(); show();
+}
+function entrySheet(p,e){
+  ui.entry=[p.id,e.id];
+  var k=catOf(e);
+  openSheet('entry','<h2>'+esc(e.note||t('expense'))+'</h2><p class="note">'+esc(day(e.date))+' \u00b7 <b class="out num">'+esc(signed(e.amount,e.cur))+'</b></p>'+
+    '<div class="field"><span>'+esc(t('category'))+'</span></div><div class="chips" id="eCat">'+CATS.map(function(c){
+      return '<button type="button" data-ecat="'+c[0]+'" aria-pressed="'+(c[0]===k)+'">'+c[1]+' '+esc(t('cat_'+c[0]))+'</button>';}).join('')+'</div>'+
+    '<div class="stack"><button class="btn danger" id="eDel">'+esc(t('delY'))+'</button><button class="btn" id="eClose">'+esc(t('cancel'))+'</button></div>');
 }
 function confirmSheet(title,text,label,fn,cls){
   openSheet('confirm','<h2>'+esc(title)+'</h2><p class="note">'+esc(text)+'</p><div class="stack">'+
@@ -934,7 +950,7 @@ function parsePayment(n){
   var rest=function(x){ return x.replace(hit,' ').replace(/[•*·.]{2,}\s?\d{2,4}/g,' ').replace(/\s+/g,' ').replace(/^[\s·•,:;-]+|[\s·•,:;-]+$/g,''); };
   var note=[rest(title),rest(text)].filter(function(x){return x;}).join(' · ').slice(0,80) || String(n.app||'');
   return {id:uid(), time:+n.time||Date.now(), amount:cents, cur:cu, note:note, app:String(n.app||'').slice(0,40),
-          acc:BANK_ACC[n.pkg]||'', inc:RX_INCOME.test(all)};
+          acc:BANK_ACC[n.pkg]||'', inc:RX_INCOME.test(all), cat:RX_INCOME.test(all)?'':guessCat(note,all), set:false};
 }
 function capAccount(create){
   var p = S.cap.acc ? find(S.cap.acc) : null;
@@ -950,7 +966,7 @@ function bankAccount(name){
 }
 function addCaptured(c){
   var p = c.acc ? bankAccount(c.acc) : capAccount(true);
-  p.entries.push({id:uid(),amount:c.inc?c.amount:-c.amount,cur:c.cur,cat:c.inc?'':guessCat(c.note),note:c.note,date:c.time});
+  p.entries.push({id:uid(),amount:c.inc?c.amount:-c.amount,cur:c.cur,cat:c.inc?'':(isCat(c.cat)?c.cat:guessCat(c.note)),note:c.note,date:c.time});
 }
 function takeCaptured(){
   if(!A || !A.takeCaptured) return;
@@ -983,12 +999,18 @@ function takeCaptured(){
 }
 function inboxSheet(){
   if(!S.inbox.length){ closeSheet(); show(); return; }
-  openSheet('inbox','<h2>'+esc(t('inboxTitle'))+'</h2>'+
+  openSheet('inbox','<h2>'+esc(t('inboxTitle'))+'</h2><p class="note">'+esc(t('inboxHint'))+'</p>'+
     S.inbox.slice().reverse().map(function(c){
+      if(!c.inc && !isCat(c.cat)) c.cat=guessCat(c.note);      /* captured before categories were guessed */
+      var open = ui.cpick===c.id;
       return '<div class="inrow"><span class="who"><span class="name">'+esc(c.note)+'</span>'+
-        '<span class="sub">'+esc(stamp(c.time))+(c.acc?' \u00b7 '+esc(c.acc):'')+' \u00b7 <b class="'+(c.inc?'in':'out')+' num">'+(c.inc?'+':'\u2212')+esc(money(c.amount,c.cur))+'</b></span></span>'+
+        '<span class="sub">'+esc(stamp(c.time))+(c.acc?' \u00b7 '+esc(c.acc):'')+' \u00b7 <b class="'+(c.inc?'in':'out')+' num">'+(c.inc?'+':'\u2212')+esc(money(c.amount,c.cur))+'</b></span>'+
+        (c.inc?'':'<button class="catbtn" data-cpick="'+esc(c.id)+'" aria-expanded="'+open+'">'+catIcon(c.cat)+' '+esc(t('cat_'+c.cat))+' <i aria-hidden="true">\u25be</i></button>')+'</span>'+
         '<button class="btn primary" data-cadd="'+esc(c.id)+'" style="flex:none;padding:9px 14px">'+esc(t('inboxAdd'))+'</button>'+
-        '<button class="btn" data-cdel="'+esc(c.id)+'" style="flex:none;padding:9px 12px">\u2715</button></div>';
+        '<button class="btn" data-cdel="'+esc(c.id)+'" style="flex:none;padding:9px 12px">\u2715</button>'+
+        (open?'<div class="chips">'+CATS.map(function(k){
+          return '<button type="button" data-ccat="'+k[0]+'" data-cid="'+esc(c.id)+'" aria-pressed="'+(k[0]===c.cat)+'">'+k[1]+' '+esc(t('cat_'+k[0]))+'</button>';}).join('')+'</div>':'')+
+        '</div>';
     }).join('')+
     '<div style="height:14px"></div><button class="btn primary" id="cAll" style="width:100%">'+esc(t('inboxAll'))+'</button>');
 }
@@ -1015,17 +1037,58 @@ function syncCapture(){ try{ if(A && A.setCapture) A.setCapture(!!S.cap.on, !!S.
 
 /* ---------- categories ---------- */
 var CATS = [['food','🍔'],['groc','🛒'],['trans','🚕'],['bills','🧾'],['rent','🏠'],['shop','🛍️'],['health','💊'],['fun','🎬'],['other','📦']];
-var CAT_WORDS = {
-  groc:/biedronka|lidl|żabka|zabka|auchan|carrefour|kaufland|netto|dino|aldi|stokrotka|market|migros|bim\b|a101|şok/i,
-  food:/restaur|pizza|burger|kebab|mcdonald|kfc|starbucks|cafe|coffee|kawiar|bistro|sushi|pyszne|glovo|wolt|uber ?eats|bar\b/i,
-  trans:/uber|bolt|orlen|shell|bp\b|circle k|lotos|taxi|ztm|koleje|pkp|jakdojade|parking|paliw|fuel|lot\b|ryanair|wizz/i,
-  bills:/orange|play\b|t-mobile|plus\b|upc|vectra|netia|energa|tauron|pge|innogy|gaz|prąd|internet|rachunek|fatura/i,
-  rent:/czynsz|rent|kira|najem/i,
-  shop:/allegro|amazon|zalando|h&m|zara|reserved|ikea|media ?markt|rtv|empik|rossmann|hebe|decathlon|temu|shein/i,
-  health:/aptek|pharm|eczane|medic|luxmed|medicover|dentist|stomatolog|clinic/i,
-  fun:/netflix|spotify|youtube|hbo|disney|cinema|kino|steam|playstation|xbox|multikino|helios/i
-};
-function guessCat(text){ for(var k in CAT_WORDS) if(CAT_WORDS[k].test(text||'')) return k; return 'other'; }
+/* Text as the rules read it: lower case, with accents and Polish/Turkish letters folded to plain ones,
+   so "ŻABKA Z1234", "Żabka" and "zabka" are the same word. */
+function fold(x){
+  x=String(x||'').toLowerCase();
+  try{ x=x.normalize('NFD').replace(/[\u0300-\u036f]/g,''); }catch(e){}
+  return x.replace(/ł/g,'l').replace(/ı/g,'i').replace(/ø/g,'o').replace(/ß/g,'ss').replace(/đ/g,'d');
+}
+/* Tried from the top; the first rule found in the text names the category. The order settles
+   overlaps: Uber Eats is food before Uber is transport, Google Play is fun before Play is a phone bill.
+   Words are written folded. Words that banks use in every message (rachunek, internetowa, taksit) are left out. */
+var CAT_RULES = [
+  ['food',  /uber ?eats|bolt ?food|pyszne|glovo|\bwolt\b|yemek ?sepeti|trendyol ?yemek|getir ?yemek|migros ?yemek|tikla ?gelsin|just ?eat|deliveroo|foodpanda/],
+  ['fun',   /google ?play|play ?store|app ?store|apple\.com|itunes|netflix|spotify|youtube|\bhbo|disney|prime ?video|playstation|\bpsn\b|xbox|\bsteam|nintendo|twitch|epic ?games|\btidal\b|deezer|audible|storytel|legimi|empik ?go|player\.pl|canal ?\+|canalplus|polsat ?box|skyshowtime|\bexxen\b|blutv|\btabii\b|bein|eventim|ebilet|biletix|\bpasso\b|ticketmaster|biletyna/],
+  ['shop',  /media ?markt|media ?expert|rtv ?euro|euro ?agd|amazon|allegro|rossmann|\bhebe\b|super.?pharm|watsons|\bgratis\b|drogeri/],
+  ['health',/aptek|pharm|eczan|medic|lux ?med|enel.?med|dentyst|dentist|stomatolog|dis hekim|dis klinig|hastane|hospital|szpital|klinik|clinic|przychodni|lekarz|doktor|optyk|optik|laborator|diagnostyka|\balab\b|synevo|fizjo|rehabilit|silowni|fitness|zdrofit|cityfit|mcfit|macfit|multisport|\bgym\b|spor salonu/],
+  ['trans', /\buber\b|\bbolt\b|free ?now|itaxi|bitaksi|\btaxi\b|\btaksi\b|orlen|\bshell\b|\bbp\b|circle ?k|lotos|\bmoya\b|\bamic\b|\bopet\b|petrol ofisi|aytemiz|lukoil|totalenergies|paliw|\bfuel\b|benzin|akaryakit|\bztm\b|\bwtp\b|\bmpk\b|\bmzk\b|koleje|\bpkp\b|intercity|\bskm\b|\bwkd\b|polregio|jakdojade|mobilet|skycash|flixbus|\blot\b|lot\.com|ryanair|wizz|pegasus|turkish airlines|\bthy\b|anadolujet|\bajet\b|sunexpress|lufthansa|parking|parkomat|otopark|ispark|autostrad|\bhgs\b|\bogs\b|istanbulkart|veturilo|\blime\b|\bdott\b|panek|traficar|rent ?a ?car|rentacar|oto kiralama|e-?toll|\bbilet/],
+  ['groc',  /biedronka|\blidl\b|zabka|auchan|carrefour|kaufland|\bnetto\b|\bdino\b|\baldi\b|stokrotka|lewiatan|polomarket|intermarche|\bspar\b|eurospar|delikatesy|spolem|\btopaz\b|\bmakro\b|selgros|leclerc|frisco|spozyw|warzyw|piekarn|miesn|migros|\bbim\b|a101|\bsok\b|macro ?center|\bgetir\b|hakmar|happy center|bakkal|manav|kasap|\bfirin|sarkuteri|market(?!place|ing)|grocer|tesco|walmart/],
+  ['food',  /restaur|restoran|lokanta|pizz|burger|kebab|kebap|doner|mcdonald|\bkfc\b|subway|starbucks|\bcafe|caffe|\bkafe|kahve|kawiarn|coffee|bistro|sushi|\bbar\b|\bpub\b|pasibus|north fish|domino|da grasso|cukiern|lodziarn|\blody\b|pastane|simit|bufet|stolowk|kantyn|zapiekan|pierog|ramen|\bobiad|lunch|\bgrill|steak|popeyes|salad story|tavuk|kofte|\bpide|lahmacun|borek|kahvalti|meyhane|ocakbasi|yemek/],
+  ['bills', /\borange\b|\bplay\b|t-?mobile|polkomtel|plus\.pl|\bupc\b|vectra|netia|\binea\b|energa|tauron|\bpge\b|innogy|e\.on\b|\benea\b|pgnig|\bgaz\b|\bprad\b|mpwik|veolia|wodociag|turkcell|vodafone|turk ?telekom|superonline|turknet|igdas|\biski\b|enerjisa|bedas|ayedas|baskentgaz|dogalgaz|elektrik|fatura|faktura|abonament|abonelik|ubezpiecz|\bpzu\b|\bwarta\b|sigorta|\bzus\b|podatek|\bvergi|urzad skarbowy/],
+  ['rent',  /czynsz|\brent\b|\bkira\b|kirasi|\bnajem|wynajem|aidat|wspolnota mieszk|spoldzielnia mieszk|landlord/],
+  ['shop',  /zalando|h&m|\bzara\b|reserved|\bikea\b|empik|decathlon|\btemu\b|shein|aliexpress|trendyol|hepsiburada|\bn11\b|lc ?waikiki|defacto|koton|\bmavi\b|boyner|teknosa|vatan bilgisayar|\bccc\b|pepco|\baction\b|sinsay|cropp|mohito|bershka|pull ?& ?bear|stradivarius|\bnike\b|adidas|leroy|castorama|\bobi\b|\bjysk\b|x-?kom|morele|komputronik|douglas|sephora|\bsmyk\b|tk ?maxx|primark|half ?price|eobuwie|answear|\bolx\b|vinted|inpost|ciceksepeti|pazarama|english home|madame coco|\bsklep\b|magaza|butik|\bstore\b/],
+  ['fun',   /cinema|\bkino\b|sinema|multikino|helios|\bteatr|tiyatro|muzeum|museum|\bmuze\b|koncert|konser|bowling|kregl|escape ?room|\bklub\b|\bzoo\b|aquapark|lunapark|bilard|festiwal|festival/]
+];
+function isCat(k){ return typeof k==='string' && CATS.some(function(c){return c[0]===k;}); }
+function ruleCat(text){
+  var f=fold(text);
+  for(var i=0;i<CAT_RULES.length;i++) if(CAT_RULES[i][1].test(f)) return CAT_RULES[i][0];
+  return 'other';
+}
+/* The words of a payment text that say where it was made: no numbers, no card or bank boilerplate. */
+var LEARN_SKIP = /^(with|visa|mastercard|maestro|card|debit|credit|karta|karty|karte|kart|kartiniz|kartinizla|kartinizdan|ile|google|pay|wallet|blik|transakcja|transakcji|platnosc|platnosci|zaplacono|zakup|payment|paid|purchase|odeme|odemesi|harcama|islem|islemi|tutarinda|yapildi|yapilmistir|kwote|kwota|kwocie|dostepne|srodki|saldo|bakiye|limit|bank|pekao|yapi|kredi|mobile|mobil|the|and|for|from|your|you|sayin|pln|eur|usd|try|tmt|gbp)$/;
+function placeWords(text){
+  return fold(text).replace(/[^a-z]+/g,' ').split(' ').filter(function(w){ return w.length>=3 && !LEARN_SKIP.test(w); });
+}
+/* When you change a category by hand, the place is remembered under its first few words. */
+function learnCat(text,cat){
+  var key=placeWords(text).slice(0,3).join(' ');
+  if(!key || !isCat(cat)) return;
+  delete S.learn[key];
+  if(guessCat(text)!==cat) S.learn[key]=cat;             /* nothing to remember when the guess is already right */
+  var keys=Object.keys(S.learn); if(keys.length>300) delete S.learn[keys[0]];
+}
+/* The category for a payment text: what you taught for that place first, then the rules.
+   "more" is extra text to search (the whole notification) beyond the short note. */
+function guessCat(text,more){
+  var all=(text||'')+' '+(more||''), words=placeWords(all), best=null, bestN=0;
+  for(var k in S.learn){
+    var ks=k.split(' ');
+    if(ks.length>bestN && ks.every(function(w){return words.indexOf(w)>=0;})){ best=S.learn[k]; bestN=ks.length; }
+  }
+  return best || ruleCat(all);
+}
 function catOf(e){ return e.cat && CATS.some(function(c){return c[0]===e.cat;}) ? e.cat : 'other'; }
 function catIcon(k){ for(var i=0;i<CATS.length;i++) if(CATS[i][0]===k) return CATS[i][1]; return '📦'; }
 var CHART = ['#E4572E','#0B6BCB','#4E8A0C','#D6297B','#6B3FD4','#F2A900','#0FA3A3','#8C9598','#B8452C'];
@@ -1197,7 +1260,9 @@ $('detail').onclick=function(e){
     });
   }
   else if(el.closest('.entry')){
-    var id=el.closest('.entry').dataset.e;
+    var id=el.closest('.entry').dataset.e, ent=null;
+    p.entries.forEach(function(x){ if(x.id===id) ent=x; });
+    if(p.acc && ent && ent.amount<0){ entrySheet(p,ent); return; }
     confirmSheet(t('delQ'), t('delT'), t('delY'), function(){
       p.entries=p.entries.filter(function(x){return x.id!==id;}); persist(); show();
     });
@@ -1229,6 +1294,21 @@ $('sheet').onclick=function(e){
   else if(b.dataset.cmode){ S.cap.auto=b.dataset.cmode==='auto'; persist(); captureSheet(); }
   else if(b.dataset.coth){ S.cap.others=b.dataset.coth==='1'; persist(); syncCapture(); captureSheet(); }
   else if(b.dataset.cacc){ S.cap.acc=b.dataset.cacc; persist(); captureSheet(); }
+  else if(b.dataset.cpick){ ui.cpick = ui.cpick===b.dataset.cpick ? null : b.dataset.cpick; inboxSheet(); }
+  else if(b.dataset.ccat){
+    S.inbox.forEach(function(c){ if(c.id===b.dataset.cid){ c.cat=b.dataset.ccat; c.set=true; learnCat(c.note,c.cat); } });
+    /* the same place may be waiting more than once: the others follow, unless already chosen by hand */
+    S.inbox.forEach(function(c){ if(!c.inc && !c.set) c.cat=guessCat(c.note); });
+    ui.cpick=null; persist(); inboxSheet();
+  }
+  else if(b.dataset.ecat || b.id==='eDel' || b.id==='eClose'){
+    var ep=ui.entry&&find(ui.entry[0]), en=null;
+    if(ep) ep.entries.forEach(function(x){ if(x.id===ui.entry[1]) en=x; });
+    if(b.id==='eClose' || !en) closeSheet();
+    else if(b.id==='eDel') confirmSheet(t('delQ'), t('delT'), t('delY'), function(){
+      ep.entries=ep.entries.filter(function(x){return x.id!==en.id;}); persist(); show(); });
+    else { en.cat=b.dataset.ecat; if(en.note) learnCat(en.note,en.cat); persist(); closeSheet(); show(); }
+  }
   else if(b.dataset.cadd || b.dataset.cdel || b.id==='cAll'){
     var keep=[];
     S.inbox.forEach(function(c){
